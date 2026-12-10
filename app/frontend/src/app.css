@@ -1,0 +1,12 @@
+body { background: #EDF1EA; color: #1E2823; }
+.num { font-variant-numeric: tabular-nums; }
+.page-title { font-family: 'Familjen Grotesk', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
+.nav-link { border-radius: 8px; color: #CFE0D2; min-height: 44px; }
+.nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.nav-link[data-active] { background: #F3F7F1 !important; color: #163628 !important; font-weight: 700; }
+.contour { position: absolute; pointer-events: none; }
+.hero { background: #1D4433; color: #F3F7F1; border-radius: 14px; padding: 28px; position: relative; overflow: hidden; }
+.tile { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 14px; }
+.surface { background: #FBFCF9; }
+.row-click { cursor: pointer; }
+.row-click:hover { background: #F1F6EE; }

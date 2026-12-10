@@ -1,0 +1,422 @@
+[
+  {
+    "day": 1,
+    "status": "kept",
+    "reason": "1 drug class(es) have fewer than 5 marked visits; best lower bound 0.673 does not beat current 0.675",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7427074606871555,
+      "dr_low": 0.6731597279941012,
+      "dr_high": 0.8086535154298609
+    },
+    "current_dr": 0.6751089583052473,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 2,
+    "status": "kept",
+    "reason": "1 drug class(es) have fewer than 5 marked visits",
+    "best": {
+      "family": "thompson",
+      "dr": 0.75623786046344,
+      "dr_low": 0.7045550335431832,
+      "dr_high": 0.8149914509489842
+    },
+    "current_dr": 0.6907840971528307,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 3,
+    "status": "kept",
+    "reason": "1 drug class(es) have fewer than 5 marked visits",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.7677211364224458,
+      "dr_low": 0.7026601021459113,
+      "dr_high": 0.8195552493307257
+    },
+    "current_dr": 0.6816014614954989,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 4,
+    "status": "kept",
+    "reason": "best lower bound 0.692 does not beat current 0.694",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.7466468219987832,
+      "dr_low": 0.6921021979420011,
+      "dr_high": 0.7915512042866011
+    },
+    "current_dr": 0.6936216453643022,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 5,
+    "status": "kept",
+    "reason": "best lower bound 0.688 does not beat current 0.690",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.7404778729976565,
+      "dr_low": 0.688084668544319,
+      "dr_high": 0.797120232262199
+    },
+    "current_dr": 0.689783614005247,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 6,
+    "status": "kept",
+    "reason": "best lower bound 0.646 does not beat current 0.680",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7003595262014901,
+      "dr_low": 0.6462510176919389,
+      "dr_high": 0.7481877356215905
+    },
+    "current_dr": 0.6796456139252983,
+    "true_value_active": 0.6852154070946813,
+    "version_after": 1
+  },
+  {
+    "day": 7,
+    "status": "promoted",
+    "reason": "thompson lower bound 0.688 beats current 0.680",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7228864239897783,
+      "dr_low": 0.6878469938157679,
+      "dr_high": 0.7551956464541411
+    },
+    "current_dr": 0.6802985559437513,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 8,
+    "status": "kept",
+    "reason": "best lower bound 0.665 does not beat current 0.724",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.7215675210423272,
+      "dr_low": 0.6648127806864182,
+      "dr_high": 0.7804489461051414
+    },
+    "current_dr": 0.7242023981880175,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 9,
+    "status": "kept",
+    "reason": "best lower bound 0.707 does not beat current 0.735",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7481936897214192,
+      "dr_low": 0.7068814872225878,
+      "dr_high": 0.7834863856359219
+    },
+    "current_dr": 0.7346331364835305,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 10,
+    "status": "kept",
+    "reason": "best lower bound 0.726 does not beat current 0.739",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7585524678512676,
+      "dr_low": 0.7260575383565624,
+      "dr_high": 0.7932295892066683
+    },
+    "current_dr": 0.7390007464415242,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 11,
+    "status": "kept",
+    "reason": "best lower bound 0.702 does not beat current 0.732",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.7340193664838022,
+      "dr_low": 0.7017028880651629,
+      "dr_high": 0.7665671123198323
+    },
+    "current_dr": 0.7318681358547326,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 12,
+    "status": "kept",
+    "reason": "best lower bound 0.705 does not beat current 0.725",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7373096708219202,
+      "dr_low": 0.7054665709742182,
+      "dr_high": 0.7658179120426328
+    },
+    "current_dr": 0.7246736497418161,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 13,
+    "status": "kept",
+    "reason": "best lower bound 0.673 does not beat current 0.717",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7063897935445688,
+      "dr_low": 0.6730481005652685,
+      "dr_high": 0.7377214048831972
+    },
+    "current_dr": 0.7167777616022921,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 14,
+    "status": "kept",
+    "reason": "best lower bound 0.686 does not beat current 0.706",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7145402436728242,
+      "dr_low": 0.6857202127558769,
+      "dr_high": 0.7421616509265977
+    },
+    "current_dr": 0.705861726000115,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 15,
+    "status": "kept",
+    "reason": "best lower bound 0.683 does not beat current 0.708",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7099747664609264,
+      "dr_low": 0.6830459749243678,
+      "dr_high": 0.7367048109154183
+    },
+    "current_dr": 0.7078913778248931,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 16,
+    "status": "kept",
+    "reason": "best lower bound 0.688 does not beat current 0.708",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7162051623234525,
+      "dr_low": 0.6875795502927412,
+      "dr_high": 0.7390372706165586
+    },
+    "current_dr": 0.7075298057690401,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 17,
+    "status": "kept",
+    "reason": "best lower bound 0.646 does not beat current 0.703",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7526104083364306,
+      "dr_low": 0.6460784862532144,
+      "dr_high": 0.8857221049458263
+    },
+    "current_dr": 0.7025005838579316,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 18,
+    "status": "kept",
+    "reason": "best lower bound 0.698 does not beat current 0.709",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7254399234848006,
+      "dr_low": 0.6977989847980919,
+      "dr_high": 0.7503936628639878
+    },
+    "current_dr": 0.7088268569450359,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 19,
+    "status": "kept",
+    "reason": "best lower bound 0.671 does not beat current 0.708",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7453040243773819,
+      "dr_low": 0.6712422802995318,
+      "dr_high": 0.8364769980339751
+    },
+    "current_dr": 0.708467269320823,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 20,
+    "status": "kept",
+    "reason": "best lower bound 0.698 does not beat current 0.711",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7187692671908195,
+      "dr_low": 0.6976253003561017,
+      "dr_high": 0.7354329085440123
+    },
+    "current_dr": 0.7105543472559698,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 21,
+    "status": "kept",
+    "reason": "best lower bound 0.657 does not beat current 0.710",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7317524883861459,
+      "dr_low": 0.6571537455393899,
+      "dr_high": 0.8250988499582051
+    },
+    "current_dr": 0.7102667246536095,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 22,
+    "status": "kept",
+    "reason": "best lower bound 0.661 does not beat current 0.711",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7212845762060526,
+      "dr_low": 0.6609179658830129,
+      "dr_high": 0.8162271465864764
+    },
+    "current_dr": 0.7106621850213848,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 23,
+    "status": "kept",
+    "reason": "best lower bound 0.681 does not beat current 0.708",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7196508939340944,
+      "dr_low": 0.6811642717120071,
+      "dr_high": 0.7684049847181413
+    },
+    "current_dr": 0.7079209625459961,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 24,
+    "status": "kept",
+    "reason": "best lower bound 0.677 does not beat current 0.705",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7160157860554318,
+      "dr_low": 0.677235740724701,
+      "dr_high": 0.7790301515524433
+    },
+    "current_dr": 0.7054605999388099,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 25,
+    "status": "kept",
+    "reason": "best lower bound 0.684 does not beat current 0.711",
+    "best": {
+      "family": "eps_greedy",
+      "dr": 0.8047054728752531,
+      "dr_low": 0.6843688387862843,
+      "dr_high": 1.0706334060409621
+    },
+    "current_dr": 0.7106398471853479,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 26,
+    "status": "kept",
+    "reason": "best lower bound 0.705 does not beat current 0.709",
+    "best": {
+      "family": "thompson",
+      "dr": 0.718759164827654,
+      "dr_low": 0.705285978291843,
+      "dr_high": 0.73495035588815
+    },
+    "current_dr": 0.7093693187934703,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 27,
+    "status": "kept",
+    "reason": "best lower bound 0.690 does not beat current 0.708",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7364297732425273,
+      "dr_low": 0.689855028219568,
+      "dr_high": 0.794212232755177
+    },
+    "current_dr": 0.708379742070457,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 28,
+    "status": "kept",
+    "reason": "best lower bound 0.708 does not beat current 0.710",
+    "best": {
+      "family": "thompson",
+      "dr": 0.7210891265843672,
+      "dr_low": 0.7081403505064074,
+      "dr_high": 0.7354426617476846
+    },
+    "current_dr": 0.7097353024997078,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 29,
+    "status": "kept",
+    "reason": "best lower bound 0.700 does not beat current 0.710",
+    "best": {
+      "family": "linucb",
+      "dr": 0.7508068218753526,
+      "dr_low": 0.6999528328836775,
+      "dr_high": 0.8076382956881561
+    },
+    "current_dr": 0.7104096244077706,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  },
+  {
+    "day": 30,
+    "status": "kept",
+    "reason": "best lower bound 0.686 does not beat current 0.710",
+    "best": {
+      "family": "linucb",
+      "dr": 0.735261409224237,
+      "dr_low": 0.6864494885393867,
+      "dr_high": 0.8098752140113616
+    },
+    "current_dr": 0.710444741048286,
+    "true_value_active": 0.7142282516279365,
+    "version_after": 2
+  }
+]

@@ -1,0 +1,11 @@
+lf,coverage,overlap,conflict
+sidd_homab_loose,0.164,0.112,0.112
+sidd_lean_insulin_loose,0.055,0.038,0.008
+sidd_hba1c_lean_loose,0.063,0.044,0.014
+sird_homair_loose,0.274,0.228,0.186
+sird_tyg_loose,0.222,0.179,0.138
+mod_obese_young_loose,0.151,0.127,0.096
+mod_waist_loose,0.105,0.089,0.058
+mard_old_loose,0.292,0.249,0.099
+mard_mild_loose,0.234,0.201,0.05
+ANY,0.847,0.555,

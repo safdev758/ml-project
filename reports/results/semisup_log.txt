@@ -1,0 +1,32 @@
+  mice tau=0.6 frac=0.05: done (30s)
+  mice tau=0.6 frac=0.1: done (61s)
+  mice tau=0.6 frac=0.3: done (91s)
+  mice tau=0.7 frac=0.05: done (121s)
+  mice tau=0.7 frac=0.1: done (152s)
+  mice tau=0.7 frac=0.3: done (182s)
+  mice tau=0.8 frac=0.05: done (220s)
+  mice tau=0.8 frac=0.1: done (252s)
+  mice tau=0.8 frac=0.3: done (280s)
+  knn tau=0.6 frac=0.05: done (308s)
+  knn tau=0.6 frac=0.1: done (341s)
+  knn tau=0.6 frac=0.3: done (370s)
+  knn tau=0.7 frac=0.05: done (399s)
+  knn tau=0.7 frac=0.1: done (429s)
+  knn tau=0.7 frac=0.3: done (459s)
+  knn tau=0.8 frac=0.05: done (488s)
+  knn tau=0.8 frac=0.1: done (518s)
+  knn tau=0.8 frac=0.3: done (550s)
+
+Top 8 by stability:
+imputer  tau  labelled_share            method  stability_mean  macro_f1_hidden  ece_hidden  transfer_agreement
+   mice  0.7             0.3      self_rf_t0.9          0.7969           0.9645      0.1543              0.9907
+   mice  0.8             0.3      self_rf_t0.9          0.7969           0.9645      0.1543              0.9907
+    knn  0.6             0.3      self_rf_t0.9          0.7962           0.9863      0.1469              0.9631
+   mice  0.8             0.3     self_rf_t0.75          0.7901           0.9531      0.0843              0.9861
+   mice  0.7             0.3     self_rf_t0.75          0.7901           0.9531      0.0843              0.9861
+    knn  0.6             0.3     self_rf_t0.75          0.7895           0.9619      0.0955              0.9493
+   mice  0.6             0.3      self_rf_t0.9          0.7882           1.0000      0.1475              0.9724
+   mice  0.6             0.3 self_logreg_t0.75          0.7855           0.9493      0.0473              0.9493
+
+Chosen: self_logreg_t0.9, imputer=knn, tau=0.6, share=0.3
+Final stability per subtype: {'SIDD': 0.841, 'SIRD': 0.844, 'MOD': 0.695, 'MARD': 0.897}

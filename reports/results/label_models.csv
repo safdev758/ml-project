@@ -1,0 +1,7 @@
+lf_set,label_model,loo_agreement,coverage,mean_confidence,share_conf_ge_0.7
+strict,majority,0.6947,0.437,0.966,0.404
+strict,weighted,0.6707,0.437,0.816,0.38
+loose,majority,0.5086,0.847,0.838,0.545
+strict,dawid_skene,0.4796,0.437,0.828,0.35
+loose,weighted,0.4273,0.847,0.755,0.59
+loose,dawid_skene,0.1465,0.847,0.834,0.702

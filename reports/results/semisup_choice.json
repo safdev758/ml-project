@@ -1,0 +1,28 @@
+{
+  "imputer": "knn",
+  "tau": 0.6,
+  "labelled_share": 0.3,
+  "method": "self_logreg_t0.9",
+  "simplicity": 2,
+  "n_labelled": 253,
+  "n_hidden": 69,
+  "stability_mean": 0.7779,
+  "stab_SIDD": 0.8102,
+  "stab_SIRD": 0.7685,
+  "stab_MOD": 0.6608,
+  "stab_MARD": 0.8721,
+  "macro_f1_hidden": 0.9741,
+  "brier_hidden": 0.0441,
+  "ece_hidden": 0.0566,
+  "transfer_agreement": 0.9677,
+  "share_SIDD": 0.1865,
+  "share_SIRD": 0.2874,
+  "share_MOD": 0.1211,
+  "share_MARD": 0.405,
+  "final_stability": {
+    "SIDD": 0.841,
+    "SIRD": 0.844,
+    "MOD": 0.695,
+    "MARD": 0.897
+  }
+}

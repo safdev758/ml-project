@@ -1,0 +1,60 @@
+[
+  {
+    "split": "train",
+    "flow": [
+      [
+        "All participants",
+        15560
+      ],
+      [
+        "Adults (20+)",
+        9232
+      ],
+      [
+        "Has diabetes (told, HbA1c >= 6.5 or FPG >= 126)",
+        1820
+      ],
+      [
+        "Fasting subsample, 8 h or more",
+        854
+      ],
+      [
+        "Not pregnant",
+        852
+      ],
+      [
+        "Probable type 1 removed",
+        842
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "flow": [
+      [
+        "All participants",
+        9971
+      ],
+      [
+        "Adults (20+)",
+        5719
+      ],
+      [
+        "Has diabetes (told, HbA1c >= 6.5 or FPG >= 126)",
+        1078
+      ],
+      [
+        "Fasting subsample, 8 h or more",
+        493
+      ],
+      [
+        "Not pregnant",
+        491
+      ],
+      [
+        "Probable type 1 removed",
+        486
+      ]
+    ]
+  }
+]

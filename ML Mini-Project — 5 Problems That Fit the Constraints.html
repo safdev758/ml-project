@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ML Mini-Project — 5 Problems That Fit the Constraints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --yellow:#FFD23F;
+    --red:#FF3131;
+    --red-dark:#D90429;
+    --paper:#FFFDF5;
+    --ink:#111111;
+    --ink-soft:#3a3a3a;
+    --card:#ffffff;
+    --card-alt:#FFF6D6;
+    --line:#111111;
+    --shadow:6px 6px 0 #111111;
+    --shadow-sm:4px 4px 0 #111111;
+    --chip-bg:#111111;
+    --chip-fg:#FFD23F;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#161513;
+      --ink:#FFFDF5;
+      --ink-soft:#d8d2c4;
+      --card:#211f1c;
+      --card-alt:#2b2517;
+      --line:#FFFDF5;
+      --shadow:6px 6px 0 #000000;
+      --shadow-sm:4px 4px 0 #000000;
+      --chip-bg:#FFD23F;
+      --chip-fg:#111111;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.6;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif}
+  .black{font-family:'Archivo Black','Space Grotesk',sans-serif}
+  a{color:var(--red-dark);font-weight:600;overflow-wrap:anywhere}
+  @media (prefers-color-scheme: dark){ a{color:var(--yellow)} }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 80px}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:var(--yellow);border-bottom:4px solid var(--line);
+    padding:44px 18px 40px;margin-bottom:0;
+  }
+  .hero-inner{max-width:1080px;margin:0 auto}
+  .kicker{
+    display:inline-block;background:var(--ink);color:var(--yellow);
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;
+    letter-spacing:.06em;padding:6px 12px;margin-bottom:18px;border:3px solid var(--line);
+  }
+  @media (prefers-color-scheme: dark){ .kicker{color:#111} }
+  header.hero h1{
+    font-family:'Archivo Black',sans-serif;font-size:clamp(30px,6vw,54px);
+    line-height:1.05;margin:0 0 16px;color:#111;max-width:820px;
+  }
+  header.hero p.lede{font-size:clamp(16px,2.4vw,20px);max-width:760px;margin:0 0 22px;color:#222;font-weight:500}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:10px}
+  .hero-tags span{
+    background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;padding:7px 13px;
+  }
+  .hero-tags span.red{background:var(--red);color:#fff}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .sec-num{
+    font-family:'Archivo Black',sans-serif;background:var(--red);color:#fff;
+    border:3px solid var(--line);box-shadow:var(--shadow-sm);padding:2px 12px;font-size:20px;
+  }
+  h2.sec-title{font-family:'Archivo Black',sans-serif;font-size:clamp(24px,4vw,34px);margin:0;line-height:1.15}
+  .sec-sub{color:var(--ink-soft);max-width:760px;margin:6px 0 22px}
+
+  /* ---------- CONSTRAINTS ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .rule{
+    background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow-sm);padding:16px 18px;
+  }
+  .rule b{display:block;font-family:'Space Grotesk',sans-serif;font-size:16px;margin-bottom:4px}
+  .rule p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+  .rule .tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+    background:var(--yellow);color:#111;border:2px solid var(--line);padding:2px 8px;margin-bottom:10px;
+  }
+  .killed{
+    margin-top:16px;background:var(--ink);color:var(--paper);border:3px solid var(--line);
+    box-shadow:var(--shadow-sm);padding:16px 18px;font-size:15px;
+  }
+  .killed b{color:var(--yellow)}
+  @media (prefers-color-scheme: dark){ .killed{background:#000;border-color:var(--line)} .killed b{color:var(--yellow)} }
+
+  /* ---------- PROBLEM CARDS ---------- */
+  .problem{
+    background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow);
+    margin-bottom:34px;overflow:hidden;
+  }
+  .p-head{padding:22px 22px 0}
+  .p-rank{
+    display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  }
+  .p-num{
+    font-family:'Archivo Black',sans-serif;font-size:40px;line-height:1;
+    background:var(--yellow);color:#111;border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);
+    padding:8px 14px;flex:none;
+  }
+  .p-title{flex:1;min-width:240px}
+  .p-title h3{font-family:'Archivo Black',sans-serif;font-size:clamp(20px,3.4vw,27px);line-height:1.2;margin:2px 0 10px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+    border:2.5px solid var(--line);padding:4px 10px;background:var(--card-alt);color:var(--ink);
+  }
+  .badge.paradigm{background:var(--red);color:#fff}
+  .p-body{padding:18px 22px 22px}
+  .p-body p{margin:0 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  @media (max-width:680px){ .grid2{grid-template-columns:1fr} }
+  .box{border:3px solid var(--line);padding:14px 16px;background:var(--card)}
+  .box.alt{background:var(--card-alt)}
+  .box h4{
+    font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    margin:0 0 8px;display:flex;align-items:center;gap:8px;
+  }
+  .box h4::before{content:"";width:12px;height:12px;background:var(--yellow);border:2px solid var(--line);flex:none}
+  .box.red h4::before{background:var(--red)}
+  .box p,.box li{font-size:14.5px}
+  .box p:last-child{margin-bottom:0}
+  .box ul{margin:0;padding-left:18px}
+  .box li{margin-bottom:4px}
+  .flow{
+    display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:16px 0;border:3px solid var(--line);
+  }
+  .flow .cell{padding:12px 16px;flex:1;min-width:200px}
+  .flow .cell.in{background:var(--yellow);color:#111}
+  .flow .cell.out{background:var(--card)}
+  .flow .arrow{
+    display:flex;align-items:center;justify-content:center;font-family:'Archivo Black',sans-serif;
+    font-size:22px;padding:0 10px;background:var(--ink);color:var(--yellow);flex:none;
+  }
+  .flow .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.08em;display:block;margin-bottom:4px}
+  .flow p{margin:0;font-size:14.5px}
+  .hard{
+    border:3px solid var(--line);background:var(--ink);color:var(--paper);padding:16px 18px;margin-top:16px;
+  }
+  @media (prefers-color-scheme: dark){ .hard{background:#000} }
+  .hard h4{font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--yellow)}
+  .hard p{margin:0 0 8px;font-size:15px}
+  .hard p:last-child{margin-bottom:0}
+  .hard b{color:var(--yellow)}
+  .srcs{margin-top:14px;font-size:13.5px;color:var(--ink-soft)}
+  .srcs b{font-family:'Space Grotesk',sans-serif;color:var(--ink)}
+  .methods{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 2px}
+  .methods span{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;border:2px solid var(--line);
+    padding:3px 9px;background:var(--card);color:var(--ink);
+  }
+
+  /* ---------- CHARTS ---------- */
+  .chart-box{border:3px solid var(--line);background:var(--card);box-shadow:var(--shadow-sm);padding:18px;margin:16px 0}
+  .chart-box h4{font-family:'Space Grotesk',sans-serif;margin:0 0 4px;font-size:16px}
+  .chart-box p.cap{font-size:13.5px;color:var(--ink-soft);margin:0 0 12px}
+  .chart-box svg{width:100%;height:auto;display:block}
+  .chart-box text{font-family:'JetBrains Mono',monospace}
+
+  /* ---------- TABLE ---------- */
+  .tbl-wrap{border:3px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden}
+  table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
+  th{
+    background:var(--yellow);color:#111;text-align:left;font-family:'Space Grotesk',sans-serif;
+    padding:11px 13px;border-bottom:3px solid var(--line);font-size:13.5px;
+  }
+  td{padding:11px 13px;border-bottom:2px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.n{font-family:'Archivo Black',sans-serif;font-size:18px}
+  @media (max-width:760px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border-bottom:3px solid var(--line);padding:10px 4px}
+    tr:last-child{border-bottom:none}
+    td{border-bottom:none;padding:4px 13px}
+    td.n{font-size:22px}
+  }
+
+  /* ---------- DROPPED / OPEN ---------- */
+  .drop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .drop{border:3px solid var(--line);background:var(--card);box-shadow:var(--shadow-sm);padding:16px 18px}
+  .drop h3{font-family:'Space Grotesk',sans-serif;margin:0 0 6px;font-size:17px}
+  .drop h3 .x{color:var(--red);font-family:'Archivo Black',sans-serif;margin-right:6px}
+  .drop p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+  .open-list{border:3px solid var(--line);background:var(--card-alt);box-shadow:var(--shadow-sm);padding:18px 22px}
+  .open-list ul{margin:0;padding-left:20px}
+  .open-list li{margin-bottom:10px;font-size:15px}
+  .open-list li:last-child{margin-bottom:0}
+
+  /* ---------- SOURCES ---------- */
+  .src-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  footer{
+    margin-top:64px;border-top:4px solid var(--line);padding-top:20px;
+    font-size:13.5px;color:var(--ink-soft);
+  }
+  .pick{
+    margin-top:16px;border:3px solid var(--line);background:var(--yellow);color:#111;
+    box-shadow:var(--shadow-sm);padding:16px 18px;font-size:15px;
+  }
+  .pick b{font-family:'Space Grotesk',sans-serif}
+  button,[role="button"],summary{min-height:36px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="kicker">ESI-SBA · MACHINE LEARNING MINI-PROJECT · DR. N. DIF</span>
+    <h1>5 problems that actually fit the constraints</h1>
+    <p class="lede">Classical machine learning for medical research — still-open problems in 2026, re-selected from scratch so every one survives the assignment's rules. No purely supervised projects. No readmission, mortality, or image classification. Every problem has a public dataset you can download today and a small web app at the end.</p>
+    <div class="hero-tags">
+      <span>4 students</span>
+      <span>One semester</span>
+      <span>CPU only — no GPU cluster</span>
+      <span class="red">Purely supervised = disqualified</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ CONSTRAINTS ============ -->
+  <section id="constraints">
+    <div class="sec-head">
+      <span class="sec-num">§</span>
+      <h2 class="sec-title">The rules every problem below had to pass</h2>
+    </div>
+    <p class="sec-sub">From the mini-project assignment (Mini_Projet.pdf). These are hard filters, not preferences — a problem that fails any one of them is out, however interesting it is.</p>
+    <div class="rules">
+      <div class="rule">
+        <span class="tag">RULE 1 · PARADIGM</span>
+        <b>Allowed paradigms only</b>
+        <p>Unsupervised learning (association), semi-supervised, weakly supervised, or self-supervised. <strong>Purely supervised learning is not allowed.</strong></p>
+      </div>
+      <div class="rule">
+        <span class="tag">RULE 2 · DATA</span>
+        <b>A public dataset must exist</b>
+        <p>One or more publicly accessible datasets the team can actually download and use — no hospital partnerships, no private data.</p>
+      </div>
+      <div class="rule">
+        <span class="tag">RULE 3 · PREPROCESSING</span>
+        <b>Domain-specific preprocessing</b>
+        <p>Preprocessing specific to the domain and the methods — not a generic clean-and-scale pass.</p>
+      </div>
+      <div class="rule">
+        <span class="tag">RULE 4 · COMPARISON</span>
+        <b>Multiple training runs</b>
+        <p>Several runs varying algorithms or hyperparameters — the problem must admit at least three comparable approaches.</p>
+      </div>
+      <div class="rule">
+        <span class="tag">RULE 5 · DEPLOYMENT</span>
+        <b>Deployable on new samples</b>
+        <p>The best model must ship in an application (web or otherwise) that predicts on new samples entered by the user.</p>
+      </div>
+      <div class="rule">
+        <span class="tag">RULE 6 · REPORT</span>
+        <b>Theory + visualisations + selection criteria</b>
+        <p>The report needs the theory of the paradigm, dataset visualisations before/after preprocessing, and a comparative study with <strong>explicit, pre-registered</strong> model-selection criteria.</p>
+      </div>
+    </div>
+    <div class="killed">
+      <b>What this filter killed from the earlier list:</b> model monitoring under label delay, competing-risks calibration, and causal identification from EHR are all supervised at the core — gone. Also excluded outright: generic “predict disease X”, medical-image classification, readmission / mortality / length-of-stay prediction, generic drug discovery, and vague “personalised medicine”.
+    </div>
+    <div class="pick">
+      <b>How to choose:</b> Problems 1, 4 and 5 all use NHANES (different tables and slices) — they are alternatives, not a set to do together. For dataset diversity, pick at most one NHANES problem and combine with Problem 2 (UCI) and/or Problem 3 (FAERS).
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM 1 ============ -->
+  <section id="problems">
+    <div class="sec-head">
+      <span class="sec-num">5</span>
+      <h2 class="sec-title">The five problems, ranked</h2>
+    </div>
+    <p class="sec-sub">Most non-obvious and most project-worthy first. Every problem follows the same deployment pattern: a Streamlit/Flask app, model serialised with joblib/pickle, a small input form, and an output that carries an explicit uncertainty or stability warning plus a “not a diagnosis / not proof of causation” disclaimer.</p>
+
+    <article class="problem" id="p1">
+      <div class="p-head">
+        <div class="p-rank">
+          <span class="p-num">1</span>
+          <div class="p-title">
+            <h3>When the missing test is the signal: learning under clinically informative (MNAR) missingness</h3>
+            <div class="badges">
+              <span class="badge paradigm">SEMI-SUPERVISED + SELF-SUPERVISED</span>
+              <span class="badge">NHANES · no login</span>
+              <span class="badge">Masked reconstruction</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-body">
+        <p><strong>The problem.</strong> Labs are not ordered at random — a doctor orders HbA1c <em>because</em> diabetes is suspected, so whether a value is missing depends on the unobserved value itself (MNAR). A March 2026 arXiv evaluation of 9 methods under 10 observation-process models (MCAR/MAR/MNAR) found prediction-based methods improve power and efficiency when their missingness assumptions hold, but <strong>all existing prediction-based methods require MCAR or at most MAR</strong> — and under misspecification their gains need extra independence assumptions to control type-I error. A separate EMNLP 2025 study found 24.5% of MIMIC-IV patients lack discharge summaries, and that modality availability is itself predictive of outcome (modality-MNAR). There is no agreed classical method that is safe under MNAR. That is the open problem.</p>
+        <p><strong>Why it qualifies.</strong> The labelled set is patients whose lab was ordered and recorded; the unlabelled set is patients with only a predicted/missing lab — the framing of prediction-based inference in EHR biobanks. The self-supervised pretext task is classical masked-feature reconstruction: randomly mask observed entries and reconstruct them, with no outcome label used. The endpoint is imputation quality and bias under different missingness mechanisms — not disease prediction.</p>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px">Classical methods</h4>
+        <div class="methods">
+          <span>Complete-case analysis</span><span>Mean / median imputation</span><span>MICE</span><span>MissForest</span><span>kNN imputation</span><span>Iterative SVD / PCA (soft-impute)</span><span>Missingness indicators</span><span>Inverse-probability weighting</span>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h4>Dataset</h4>
+            <p><strong>NHANES (CDC/NCHS), 2017–2018 and 2017–2020 cycles — no login or key.</strong> Laboratory XPT files (GHB = glycohaemoglobin/HbA1c, GLU = fasting glucose, BIOPRO, HDL, TRIGLY) joined by SEQN to demographics, body measures and questionnaire tables. Scope to 1–2 cycles and ~10–15 labs to stay small. NHANES missingness is partly by design (subsamples, fasting subsample), giving a known MCAR/MAR component to contrast with clinically informative missingness simulated on top.</p>
+            <p><a href="https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Component=Laboratory">CDC NHANES laboratory data →</a> (verified live 2026-11-19)</p>
+          </div>
+          <div class="box alt">
+            <h4>Comparative study — 5 arms × 3 mechanisms</h4>
+            <p>Complete-case vs. mean/median vs. MICE vs. MissForest vs. iterative-SVD + missingness indicators — each under <strong>three simulated mechanisms</strong> (MCAR, MAR, MNAR, applied by masking observed NHANES values with known ground truth), and at labelled fractions of 10% / 30% / 50% observed.</p>
+            <p><strong>Pre-registered selection criteria:</strong> masked-reconstruction RMSE/MAE, bias in a downstream association (HbA1c–BMI slope vs. the complete-data slope), and interval coverage.</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="cell in"><span class="lbl">APP INPUT</span><p>A partial lab panel (age, sex, BMI, fasting glucose, HbA1c, lipids — some fields blank) plus which tests were ordered.</p></div>
+          <div class="arrow">→</div>
+          <div class="cell out"><span class="lbl">APP OUTPUT</span><p>Imputed values with prediction intervals, a “missingness risk” flag (what the pattern of missing tests itself predicts), and a warning when the entered pattern is outside the training missingness regime.</p></div>
+        </div>
+        <div class="hard">
+          <h4>Blunt: why it's hard · what counts as progress</h4>
+          <p>MNAR is <b>not identifiable from the observed data alone</b> — any method can look good under MCAR and silently fail under MNAR, and the “right” answer depends on an untestable assumption.</p>
+          <p>Real progress is <b>not</b> “best RMSE”. It is a pre-registered table showing (a) which method wins under MCAR but collapses under MNAR, (b) that adding missingness indicators changes the HbA1c–BMI slope by a reported amount with a confidence interval, and (c) an explicit statement of the missingness assumption under which each method is valid. If no method beats complete-case under MNAR, that negative result — quantified — counts as progress.</p>
+        </div>
+        <p class="srcs"><b>Sources:</b> Chen et al., “Prediction-based Inference in EHR-linked Biobanks with Clinically Informative Outcomes”, arXiv:2603.14356, March 2026 · “Causal Representation Learning from Multimodal Clinical Records under Non-Random Modality Missingness”, Proc. EMNLP 2025, pp. 28791–28808.</p>
+      </div>
+    </article>
+
+    <!-- ============ PROBLEM 2 ============ -->
+    <article class="problem" id="p2">
+      <div class="p-head">
+        <div class="p-rank">
+          <span class="p-num">2</span>
+          <div class="p-title">
+            <h3>Weakly-supervised phenotyping in rare-outcome settings: silver labels, no gold standard, no winner</h3>
+            <div class="badges">
+              <span class="badge paradigm">WEAKLY-SUPERVISED</span>
+              <span class="badge">UCI Diabetes 130-US · CC BY 4.0</span>
+              <span class="badge">101,766 encounters</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-body">
+        <p><strong>The problem.</strong> ICD codes are sensitive but not specific, and chart review (the gold standard) does not scale — so models train on noisy silver-standard labels instead. The weakly-supervised methods that replace chart review disagree with each other. Hong et al. (arXiv, April 2026) simulated rare-outcome EHR data varying prevalence, data-generating complexity and silver-label informativeness, and found <strong>“no single method dominated the other across all prediction performance metrics”</strong> and that <strong>“performance depended greatly on selected tuning parameters”</strong>. SCAPER (JMIR Preprints, Nov 2025) improves AUC over ICD codes and over existing unsupervised phenotyping for rheumatoid arthritis and type 2 diabetes, but only by calibrating against noisy silver labels — whether that calibration transfers to a new, rarer phenotype is unproven.</p>
+        <p><strong>Why it qualifies.</strong> Training uses noisy silver labels (ICD codes, code counts, utilisation) as proxies for the true phenotype; at most a tiny gold-standard sample is used for validation/thresholding, never as a large training set. SCAPER-style calibration explicitly treats the gold status as unobserved. The research question is how far noisy labels can be trusted — the opposite of supervised disease prediction.</p>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px">Classical methods</h4>
+        <div class="methods">
+          <span>PheNorm (mixture model)</span><span>MAP (penalised regression)</span><span>sureLDA (topic model)</span><span>SCAPER-style EM calibration</span><span>ICD-only baseline</span>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h4>Dataset</h4>
+            <p><strong>UCI Diabetes 130-US Hospitals, 1999–2008 — 101,766 encounters, 47 features, CC BY 4.0</strong> (diabetic_data.csv, 18.3 MB). Each row is a diabetic inpatient encounter with ICD-9 diagnoses (diag_1/2/3), HbA1c result, medications, labs and utilisation. The phenotype to recover is e.g. “uncontrolled diabetes / diabetes with a given complication pattern”, defined by silver ICD codes, with HbA1c/lab criteria as a held-out proxy check — plus a simulation arm following Hong et al. (known ground truth, prevalence 0.5–5%) so methods can be scored honestly, since the real data has no chart-review gold.</p>
+            <p><a href="https://archive.ics.uci.edu/dataset/296/diabetes-130-us-hospitals-for-years-1999-2008">UCI dataset page →</a> (verified live 2026-11-19)</p>
+            <p><strong>Guardrail:</strong> do <em>not</em> use the dataset's <code>readmitted</code> column — readmission prediction is excluded.</p>
+          </div>
+          <div class="box alt">
+            <h4>Comparative study — 5 arms × prevalence × tuning</h4>
+            <p>ICD-only rule vs. PheNorm vs. MAP vs. sureLDA vs. SCAPER-style calibration — each across simulated prevalence (0.5%, 2%, 5%) × silver-label informativeness (weak/strong) × 2–3 tuning settings (e.g. PheNorm corrupt.rate, sureLDA topic number). Implementations exist as R packages (PheNorm, MAP, sureLDA via CELEHS).</p>
+            <p><strong>Pre-registered selection criteria:</strong> PR-AUC (not ROC-AUC — misleading at low prevalence), calibration (Brier score / calibration slope) at the chosen threshold, and stability of the ranking across tuning settings.</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="cell in"><span class="lbl">APP INPUT</span><p>A new patient's ICD-code counts, HbA1c band, key medications and number of prior encounters.</p></div>
+          <div class="arrow">→</div>
+          <div class="cell out"><span class="lbl">APP OUTPUT</span><p>Phenotype probability (0–1) from the chosen weakly-supervised model, the operating threshold for a target specificity, and a probability-guided chart-review shortlist (“these 20 patients are the most informative to review next”). It does <strong>not</strong> output a diagnosis.</p></div>
+        </div>
+        <div class="hard">
+          <h4>Blunt: why it's hard · what counts as progress</h4>
+          <p>With no gold labels you cannot tell a good phenotype probability from a confident wrong one — and at low prevalence a method can have ROC-AUC 0.9 and PR-AUC near zero.</p>
+          <p>Real progress: a table showing <b>which method wins on PR-AUC at 1% prevalence and which wins on calibration — and that they are different methods</b>; the tuning sensitivity quantified (e.g. “changing PheNorm's corrupt.rate from 0.3 to 0.5 flips the ranking”); and the probability-guided review list enriching for lab-confirmed cases vs. random sampling by a reported factor on the held-out proxy.</p>
+        </div>
+        <p class="srcs"><b>Sources:</b> Hong, Nelson &amp; Williamson, “Performance of weakly-supervised EHR-based phenotyping methods in rare-outcome settings”, arXiv:2604.09913v1, 10 Apr 2026 (preprint) · “Unsupervised Calibration for Phenotyping and Association Studies” (SCAPER), JMIR Preprints 86819, 25 Nov 2025 (preprint) · Ahuja et al., sureLDA, J Am Med Inform Assoc 2020;27(8):1235–1243.</p>
+      </div>
+    </article>
+
+    <!-- ============ PROBLEM 3 ============ -->
+    <article class="problem" id="p3">
+      <div class="p-head">
+        <div class="p-rank">
+          <span class="p-num">3</span>
+          <div class="p-title">
+            <h3>Association-rule mining for drug–drug–event signals in FAERS — under latent confounding</h3>
+            <div class="badges">
+              <span class="badge paradigm">UNSUPERVISED ASSOCIATION</span>
+              <span class="badge">openFDA FAERS · no key</span>
+              <span class="badge">20M+ reports</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-body">
+        <p><strong>The problem.</strong> Spontaneous-report data are voluntary, duplicated, unverified, and confounded — drugs are co-prescribed because of the same indication, so a rule can reflect the disease, not the drugs. A 2025 systematic simulation + real-data study of Apriori on spontaneous-reporting systems found latent confounding <strong>dropped AUC by ~30% for main effects and ~15% for drug–drug interactions</strong> when a reporting ratio was used as a secondary indicator, and its 2024 VAERS application surfaced a potentially spurious COVID-19-vaccination → infection association. No classical rule-mining pipeline is robust to this by default; thresholds that look sensible still return confounded rules.</p>
+        <p><strong>Why it qualifies.</strong> No outcome label is learned from: rules {drug A, drug B} → {adverse event} are mined from co-occurrence in spontaneous reports and scored by support / confidence / lift and disproportionality (ROR/PRR). The project is signal detection and rule validation, not supervised prediction of who will have an event.</p>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px">Classical methods</h4>
+        <div class="methods">
+          <span>Apriori</span><span>FP-Growth</span><span>Eclat</span><span>ROR / PRR disproportionality</span><span>Support–confidence–lift sweeps</span><span>Stratification by indication / age / sex</span>
+        </div>
+        <div class="chart-box">
+          <h4>What latent confounding does to Apriori signal detection</h4>
+          <p class="cap">AUC loss reported by the 2025 Mathematics simulation + real-data study when a reporting ratio was used as a secondary indicator. Source: Mathematics 2025, 13(11):1710.</p>
+          <svg viewBox="0 0 640 170" role="img" aria-label="Bar chart: latent confounding dropped AUC by about 30 percent for main effects and about 15 percent for drug-drug interactions">
+            <line x1="210" y1="10" x2="210" y2="140" stroke="currentColor" stroke-width="2"/>
+            <rect x="210" y="22" width="360" height="34" fill="#FF3131" stroke="#111" stroke-width="2.5"/>
+            <text x="580" y="45" font-size="15" font-weight="700" fill="currentColor">−30%</text>
+            <text x="200" y="45" font-size="13" text-anchor="end" fill="currentColor">Main effects</text>
+            <rect x="210" y="76" width="180" height="34" fill="#FFD23F" stroke="#111" stroke-width="2.5"/>
+            <text x="400" y="99" font-size="15" font-weight="700" fill="currentColor">−15%</text>
+            <text x="200" y="99" font-size="13" text-anchor="end" fill="currentColor">Interactions</text>
+            <text x="210" y="160" font-size="12" fill="currentColor">AUC drop under latent confounding</text>
+          </svg>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h4>Dataset</h4>
+            <p><strong>FDA Adverse Event Reporting System (FAERS) via openFDA — fully public, no key required.</strong> 20M+ reports from 2004, quarterly updates (lag ≥3 months). Each report lists suspect + concomitant drugs and MedDRA reactions, with the FDA's own caveat that a report does not link a specific drug to a specific reaction. Rate limits without a key: 240 requests/min, 1,000/day/IP; a free key raises the daily limit to 120,000. <strong>Scope:</strong> pull one or two recent quarters via the API <code>count=</code> aggregations, or one quarterly bulk partition — do not attempt the full ~113 GB bulk corpus.</p>
+            <p><a href="https://open.fda.gov/apis/drug/event/">openFDA drug adverse event API →</a> (verified live 2026-11-19)</p>
+          </div>
+          <div class="box alt">
+            <h4>Comparative study — 3 miners + baseline × thresholds × stratification</h4>
+            <p>Apriori vs. FP-Growth vs. Eclat at matched minimum support, plus ROR/PRR as a non-rule baseline — each at 3 support thresholds × 3 confidence thresholds, and each <strong>with and without stratification</strong> (by indication and by age band).</p>
+            <p><strong>Pre-registered selection criteria:</strong> number of rules, proportion of top-20 rules surviving stratification, agreement with FDA label / known interaction lists for a pre-chosen validation set, and runtime on the chosen quarter.</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="cell in"><span class="lbl">APP INPUT</span><p>A drug list (2–5 drugs, free text normalised to generic names).</p></div>
+          <div class="arrow">→</div>
+          <div class="cell out"><span class="lbl">APP OUTPUT</span><p>Ranked drug–drug–event rules involving that combination with support / confidence / lift / ROR, a flag for rules that collapse after stratification by indication, and a mandatory “report ≠ causation; signal for further study only” warning.</p></div>
+        </div>
+        <div class="hard">
+          <h4>Blunt: why it's hard · what counts as progress</h4>
+          <p>The data cannot distinguish “drug causes event” from “disease causes both the prescription and the event” (confounding by indication) — and a report lists several drugs and several reactions with <b>no drug→reaction link</b>.</p>
+          <p>Real progress: a quantified before/after — e.g. “of the top 20 Apriori rules at support 0.001, N disappear after stratification by indication, and the surviving set's overlap with the label-based validation set is X% vs. Y% unstratified”. If the honest result is that most top rules are confounded, reporting that with numbers <b>is</b> the result.</p>
+        </div>
+        <p class="srcs"><b>Sources:</b> “Performance of Apriori Algorithm for Detecting Drug–Drug Interactions from Spontaneous Reporting Systems”, Mathematics 2025, 13(11):1710 · U.S. FDA, openFDA Drug Adverse Event Overview (FAERS).</p>
+      </div>
+    </article>
+
+    <!-- ============ PROBLEM 4 ============ -->
+    <article class="problem" id="p4">
+      <div class="p-head">
+        <div class="p-rank">
+          <span class="p-num">4</span>
+          <div class="p-title">
+            <h3>Are diabetes subtypes real, or do they dissolve under resampling? Stability-first unsupervised subtyping</h3>
+            <div class="badges">
+              <span class="badge paradigm">UNSUPERVISED CLUSTERING</span>
+              <span class="badge">NHANES · no login</span>
+              <span class="badge">Soft assignment</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-body">
+        <p><strong>The problem.</strong> Ahlqvist's five type 2 diabetes subtypes (SIRD, SIDD, MOD, MARD, plus autoimmune SAID) replicate across cohorts — but replication is uneven. A 2025 appraisal in J Clin Med found concordance strongest for SIRD/SIDD (ARI &gt;0.90) while MARD was 0.42–0.63 and the mild early-onset cluster was unstable, with negative ARI in some scenarios — and hard assignment “may not reflect overlapping pathophysiological processes”. A 2026 review of PCOS subtyping (12 clustering studies) found the same pattern: bootstrap Jaccard 0.61 for the reproductive cluster but 0.55 metabolic and 0.41 indeterminate (Jaccard &gt;0.6 = reproducible, &lt;0.5 = partition dissolves), with no proof the clusters are discrete entities, longitudinally stable, or clinically useful. Nobody has settled which clusters deserve to be treated as subtypes and which are continuous variation cut into bins.</p>
+        <p><strong>Why it qualifies.</strong> Patients are grouped with no outcome label; the research question is whether the clusters are stable, discrete entities or artefacts of the algorithm. The deployment assigns a new patient a <em>soft</em> subtype membership — not a diagnosis or a risk prediction.</p>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px">Classical methods</h4>
+        <div class="methods">
+          <span>k-means</span><span>Gaussian mixture models</span><span>Hierarchical clustering</span><span>PCA</span><span>Silhouette / BIC / gap statistic</span><span>Bootstrap Jaccard stability</span><span>Adjusted Rand index</span>
+        </div>
+        <div class="chart-box">
+          <h4>Cluster stability in the 2026 PCOS subtyping review — the same pattern as diabetes</h4>
+          <p class="cap">Bootstrap Jaccard per cluster across 12 clustering studies. Jaccard &gt;0.6 counts as reproducible; &lt;0.5 means the partition dissolves. Only one of the three clusters clears the bar. Source: 2026 PCOS subtyping review, as reported in the research.</p>
+          <svg viewBox="0 0 640 190" role="img" aria-label="Bar chart of bootstrap Jaccard stability: reproductive cluster 0.61, metabolic 0.55, indeterminate 0.41, with a reproducibility threshold line at 0.6">
+            <line x1="376" y1="8" x2="376" y2="140" stroke="#FF3131" stroke-width="3" stroke-dasharray="7 5"/>
+            <text x="382" y="20" font-size="12" font-weight="700" fill="#FF3131">0.6 = reproducible</text>
+            <rect x="150" y="26" width="234" height="30" fill="#FFD23F" stroke="#111" stroke-width="2.5"/>
+            <text x="394" y="47" font-size="14" font-weight="700" fill="currentColor">0.61</text>
+            <text x="140" y="47" font-size="13" text-anchor="end" fill="currentColor">Reproductive</text>
+            <rect x="150" y="70" width="211" height="30" fill="#FFD23F" stroke="#111" stroke-width="2.5" opacity="0.65"/>
+            <text x="371" y="91" font-size="14" font-weight="700" fill="currentColor">0.55</text>
+            <text x="140" y="91" font-size="13" text-anchor="end" fill="currentColor">Metabolic</text>
+            <rect x="150" y="114" width="157" height="30" fill="#FF3131" stroke="#111" stroke-width="2.5"/>
+            <text x="317" y="135" font-size="14" font-weight="700" fill="currentColor">0.41</text>
+            <text x="140" y="135" font-size="13" text-anchor="end" fill="currentColor">Indeterminate</text>
+            <text x="150" y="172" font-size="12" fill="currentColor">Bootstrap Jaccard stability (0–1)</text>
+          </svg>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h4>Dataset</h4>
+            <p><strong>NHANES (CDC/NCHS), 2017–2020 cycles — no login or key</strong>, same portal as Problem 1 but different tables: demographics, body measures (BMX), GHB (HbA1c), GLU (fasting glucose), fasting insulin, BIOPRO, HDL/TRIGLY, waist circumference. Variables replicate the published NHANES-III Ahlqvist replication: age at diagnosis, BMI, HbA1c, HOMA-IR / HOMA-B (from fasting glucose × insulin) — plus a published non-insulin variant (fasting glucose, triglycerides, HDL-C, waist, BMI, age) for patients without insulin measurements, so the project is not inventing a shortcut.</p>
+            <p><a href="https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Component=Laboratory">CDC NHANES laboratory data →</a> (verified live 2026-11-19)</p>
+          </div>
+          <div class="box alt">
+            <h4>Comparative study — 3 clusterers × k × scaling × missing-data handling</h4>
+            <p>k-means vs. GMM vs. hierarchical clustering, each at k = 2–6, × 2 scalings × 2 missing-data handlings.</p>
+            <p><strong>Pre-registered selection criteria</strong> (decided <em>before</em> choosing k): bootstrap Jaccard as primary (threshold 0.6), ARI across random halves and across imputation draws, silhouette/BIC as secondary only. The point is to select on stability — not on the prettiest plot.</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="cell in"><span class="lbl">APP INPUT</span><p>5–6 values: age at diagnosis, BMI, HbA1c, fasting glucose, insulin if available, triglycerides/HDL, waist.</p></div>
+          <div class="arrow">→</div>
+          <div class="cell out"><span class="lbl">APP OUTPUT</span><p>GMM posterior probabilities over the subtypes, the nearest-centroid distance, and a <strong>stability badge per subtype</strong> (e.g. “SIRD: stable in 82% of bootstraps; MARD: stable in 41% — treat as a continuous profile, not a discrete subtype”). No treatment recommendation.</p></div>
+        </div>
+        <div class="hard">
+          <h4>Blunt: why it's hard · what counts as progress</h4>
+          <p>Clustering <b>always</b> returns clusters, even from a smooth continuum — the algorithm cannot tell you whether it found structure or imposed it.</p>
+          <p>Real progress: a stability table by cluster (Jaccard with confidence intervals) showing e.g. “only 2 of 5 clusters exceed Jaccard 0.6; the other 3 dissolve under bootstrap/imputation”, plus cross-cycle assignment (train on 2017–2018, assign 2019–2020) with per-cluster sensitivity. If the honest result is 2 stable + 3 unstable clusters, that — with numbers — is the deliverable, and the app must display it rather than hide it.</p>
+        </div>
+        <p class="srcs"><b>Sources:</b> “Appraisal of Clinical Explanatory Variables in Subtyping of Type 2 Diabetes Using Machine Learning Models”, J Clin Med 2025;14(18):6548 · “Data-driven subclassification of type 2 diabetes in Mexico” (Ahlqvist replication in NHANES-III; Bello-Chavolla et al.), Lancet Regional Health – Americas 2026.</p>
+      </div>
+    </article>
+
+    <!-- ============ PROBLEM 5 ============ -->
+    <article class="problem" id="p5">
+      <div class="p-head">
+        <div class="p-rank">
+          <span class="p-num">5</span>
+          <div class="p-title">
+            <h3>Semi-supervised anomaly detection for rare events — the paradigm the literature almost never uses</h3>
+            <div class="badges">
+              <span class="badge paradigm">SEMI-SUPERVISED ANOMALY DETECTION</span>
+              <span class="badge">NHANES · no login</span>
+              <span class="badge">Only 2 of 117 studies</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-body">
+        <p><strong>The problem.</strong> Rare events are, by definition, too scarce to label at scale (cross-study median anomalous proportion 7.9%, range 0.045%–23%), yet purely unsupervised detectors drown in false positives and purely supervised ones cannot be trained. The PLOS ONE 2026 scoping review found this is precisely the gap: of 188 algorithms in 117 EHR anomaly-detection studies, 63 were supervised, 52 unsupervised, and <strong>only 2 were semi-supervised</strong>. The review also found preprocessing was often incompletely reported (14.5% of studies gave no preprocessing information) and 31 studies reported a single metric, mostly ROC-AUC — which is near-meaningless at 1% prevalence. There is no agreed classical recipe for how few labelled anomalies are enough, or how to report such a system honestly.</p>
+        <p><strong>Why it qualifies.</strong> The model is trained overwhelmingly on unlabelled “ordinary” patients, plus a <em>tiny</em> labelled set of known rare/extreme cases used only to calibrate the anomaly threshold and to seed pseudo-labelling/self-training. No supervised classifier is trained on a large labelled outcome set.</p>
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px">Classical methods</h4>
+        <div class="methods">
+          <span>Isolation Forest</span><span>Local Outlier Factor</span><span>One-Class SVM</span><span>Elliptic Envelope / Mahalanobis</span><span>GMM log-likelihood</span><span>PCA reconstruction error</span><span>Self-training / pseudo-labelling</span>
+        </div>
+        <div class="chart-box">
+          <h4>The gap in the literature: who actually uses semi-supervised anomaly detection?</h4>
+          <p class="cap">Algorithms by paradigm across 117 EHR anomaly-detection studies (188 algorithms total). Supervised and unsupervised dominate; semi-supervised is nearly absent — which is exactly why it is a project-worthy open problem. Source: Van Deun &amp; de Vries, PLOS ONE 2026.</p>
+          <svg viewBox="0 0 640 200" role="img" aria-label="Bar chart: 63 supervised algorithms, 52 unsupervised, only 2 semi-supervised">
+            <rect x="150" y="18" width="378" height="32" fill="#FF3131" stroke="#111" stroke-width="2.5"/>
+            <text x="538" y="40" font-size="15" font-weight="700" fill="currentColor">63</text>
+            <text x="140" y="40" font-size="13" text-anchor="end" fill="currentColor">Supervised</text>
+            <rect x="150" y="66" width="312" height="32" fill="#FFD23F" stroke="#111" stroke-width="2.5"/>
+            <text x="472" y="88" font-size="15" font-weight="700" fill="currentColor">52</text>
+            <text x="140" y="88" font-size="13" text-anchor="end" fill="currentColor">Unsupervised</text>
+            <rect x="150" y="114" width="14" height="32" fill="#111" stroke="#111" stroke-width="2.5"/>
+            <text x="174" y="136" font-size="15" font-weight="700" fill="currentColor">2 ← semi-supervised</text>
+            <text x="140" y="136" font-size="13" text-anchor="end" fill="currentColor">Semi-sup.</text>
+            <text x="150" y="178" font-size="12" fill="currentColor">Algorithms counted in the scoping review</text>
+          </svg>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h4>Dataset</h4>
+            <p><strong>NHANES (CDC/NCHS), 2017–2020 cycles — no login or key</strong>, laboratory + examination tables. Define the rare/anomalous set from <strong>laboratory extremes in the data itself</strong> (e.g. the top ~1% of a multivariate lab profile, or HbA1c ≥9% with discordant lipids), with only a small labelled slice (e.g. 50–100 cases) revealed to the learner and the rest treated as unlabelled. This keeps the ground truth inside the public data and avoids needing a rare-disease registry.</p>
+            <p><a href="https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Component=Laboratory">CDC NHANES laboratory data →</a> (verified live 2026-11-19)</p>
+          </div>
+          <div class="box alt">
+            <h4>Comparative study — 5 detectors × unsupervised vs. semi-supervised</h4>
+            <p>Isolation Forest vs. LOF vs. One-Class SVM vs. PCA-reconstruction vs. Mahalanobis — each unsupervised, then semi-supervised (same detector + threshold calibrated on 50 labelled anomalies + one round of pseudo-labelling), × contamination settings 1% / 5% / 10%.</p>
+            <p><strong>Pre-registered selection criteria:</strong> precision@100 and recall at a fixed false-positive rate (primary — not ROC-AUC alone), plus threshold stability across bootstrap resamples.</p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="cell in"><span class="lbl">APP INPUT</span><p>A lab panel: HbA1c, fasting glucose, lipids, kidney markers, BMI, age.</p></div>
+          <div class="arrow">→</div>
+          <div class="cell out"><span class="lbl">APP OUTPUT</span><p>An anomaly score as a population percentile, the top 2–3 contributing features, and the calibrated flag (“in the top 1% of unusual profiles — flag for review, not a diagnosis”), plus the false-positive rate at that threshold measured on held-out data.</p></div>
+        </div>
+        <div class="hard">
+          <h4>Blunt: why it's hard · what counts as progress</h4>
+          <p>At 1% prevalence a detector can be 99% “accurate” by flagging nobody — and “anomalous” in a lab panel is often a data error, a fasting violation, or a medication effect, not a disease.</p>
+          <p>Real progress: a <b>label-efficiency curve</b> (performance vs. number of labelled anomalies: 0, 25, 50, 100) showing whether the semi-supervised version actually beats its unsupervised twin, and at what labelled count — plus a false-positive audit (what fraction of the top-100 flagged cases are explainable by a documented cause such as non-fasting or a single extreme value). If semi-supervision does not beat unsupervised, that negative result, quantified, is the finding.</p>
+        </div>
+        <p class="srcs"><b>Sources:</b> Van Deun &amp; de Vries, “Detection of rare medical events in electronic health records using machine learning: a scoping review”, PLOS ONE 2026 (published 16 Mar 2026) · “Emerging anomaly detection techniques for electronic health records: a survey”, Intelligence-Based Medicine 13 (2026) 100349.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ COMPARISON TABLE ============ -->
+  <section id="compare">
+    <div class="sec-head">
+      <span class="sec-num">≡</span>
+      <h2 class="sec-title">All five at a glance</h2>
+    </div>
+    <p class="sec-sub">The same five problems, compressed. If two groups in the cohort want different topics, this table is the fastest way to split them.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Problem</th><th>Paradigm</th><th>Primary dataset</th><th>App: input → output</th><th>Comparative study</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="n">1</td><td><strong>MNAR missingness</strong></td><td>Semi- / self-supervised (masked reconstruction)</td><td>NHANES labs 2017–2020, no login</td><td>Partial lab panel + which tests ordered → imputed values + intervals + missingness flag</td><td>Complete-case / mean / MICE / MissForest / iterative-SVD × MCAR/MAR/MNAR</td>
+          </tr>
+          <tr>
+            <td class="n">2</td><td><strong>Weakly-supervised phenotyping, rare outcomes</strong></td><td>Weakly-supervised</td><td>UCI Diabetes 130-US, 101,766 encounters, CC BY</td><td>ICD counts + HbA1c + meds + utilisation → phenotype probability + threshold + review shortlist</td><td>ICD-only / PheNorm / MAP / sureLDA / SCAPER-style × prevalence × silver informativeness</td>
+          </tr>
+          <tr>
+            <td class="n">3</td><td><strong>Drug–drug–event rules in FAERS</strong></td><td>Unsupervised association</td><td>openFDA FAERS, 20M+ reports, no key</td><td>Drug list (2–5) → ranked rules (support/conf/lift/ROR) + stratification flag</td><td>Apriori / FP-Growth / Eclat / ROR-PRR × support/conf thresholds × stratified vs. not</td>
+          </tr>
+          <tr>
+            <td class="n">4</td><td><strong>Are diabetes subtypes real?</strong></td><td>Unsupervised clustering</td><td>NHANES 2017–2020, no login</td><td>Age at diagnosis, BMI, HbA1c, glucose/insulin, lipids, waist → soft subtype posteriors + stability badge</td><td>k-means / GMM / hierarchical × k=2–6, stability-first selection</td>
+          </tr>
+          <tr>
+            <td class="n">5</td><td><strong>Semi-supervised anomaly detection, rare events</strong></td><td>Semi-supervised anomaly detection</td><td>NHANES labs 2017–2020, no login</td><td>Lab panel → anomaly percentile + top contributing features + FPR at threshold</td><td>Isolation Forest / LOF / One-Class SVM / PCA-recon / Mahalanobis, unsupervised vs. semi-supervised × contamination</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DROPPED ============ -->
+  <section id="dropped">
+    <div class="sec-head">
+      <span class="sec-num">✕</span>
+      <h2 class="sec-title">Researched, then deliberately dropped</h2>
+    </div>
+    <p class="sec-sub">Two candidates that looked promising and were cut on purpose — so nobody resurrects them in the group chat.</p>
+    <div class="drop-grid">
+      <div class="drop">
+        <h3><span class="x">✕</span>Standalone self-supervised project (VIME/SCARF) on heart-disease data</h3>
+        <p>Dropped: the encoders are neural, and the project collapses into the excluded “predict disease X” supervised task with a pretraining garnish. Masked reconstruction survives only inside Problem 1, with classical imputers, where reconstruction — not diagnosis — is the endpoint.</p>
+      </div>
+      <div class="drop">
+        <h3><span class="x">✕</span>Any project on full MIMIC-IV as primary data</h3>
+        <p>Dropped: full MIMIC-IV needs PhysioNet credentialing (CITI + DUA, nominally 1–2 weeks, with delays reported June 2026), and the openly available MIMIC-IV Demo is only <strong>100 patients</strong> — too small for phenotyping or anomaly detection. It is usable only as a schema prototype / secondary check.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPEN QUESTIONS ============ -->
+  <section id="open">
+    <div class="sec-head">
+      <span class="sec-num">?</span>
+      <h2 class="sec-title">Open questions — read before you commit</h2>
+    </div>
+    <p class="sec-sub">Things the research could not verify. None of them block a choice, but each one changes how you should scope the work.</p>
+    <div class="open-list">
+      <ul>
+        <li><strong>SCAPER code availability:</strong> the JMIR preprint (Nov 2025) describes the method and results; a public code repository for SCAPER itself was not verified. PheNorm/MAP/sureLDA code is public via CELEHS/CRAN, so Problem 2 is doable with those three plus a student-implemented EM calibration in the SCAPER spirit — do not promise a SCAPER reimplementation from an official repo.</li>
+        <li><strong>Hong et al. 2026</strong> is an arXiv preprint (v1, 10 Apr 2026), not yet peer-reviewed as far as the sources show. Its simulation design is still usable as a template, but cite it as a preprint.</li>
+        <li><strong>NHANES table names:</strong> GHB/GLU/BIOPRO/HDL/TRIGLY are the standard NHANES laboratory file prefixes; the exact file for a given cycle should be confirmed on the CDC page at download time (cycle suffixes change, e.g. <code>_J</code> for 2017–2018, <code>P_</code> for 2017–2020).</li>
+        <li><strong>FAERS bulk size:</strong> the full bulk corpus is ~113 GB across ~1,767 quarterly partitions; the project must scope to 1–2 quarters via the API <code>count=</code> endpoint or a single partition — a partition was not downloaded to confirm current file sizes.</li>
+        <li><strong>MIMIC-IV full access timing:</strong> nominally 1–2 weeks for credentialing, but PhysioNet reported significant delays in June 2026; do not plan a semester around it. The 100-patient demo was verified live and is too small as primary data for Problems 2 and 5.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES ============ -->
+  <section id="sources">
+    <div class="sec-head">
+      <span class="sec-num">↗</span>
+      <h2 class="sec-title">Sources</h2>
+    </div>
+    <p class="sec-sub">Every claim above traces to one of these. Dataset pages marked “verified live” were checked on 2026-11-19; the rest were read via the research index on the same date.</p>
+    <div class="tbl-wrap">
+      <table class="src-table">
+        <thead><tr><th>Source</th><th>Used for</th><th>Link</th></tr></thead>
+        <tbody>
+          <tr><td>Chen et al., arXiv:2603.14356 (2026)</td><td>Problem 1 — MNAR / prediction-based inference</td><td><a href="https://lacuna.tiptreesystems.com/pdf/art_7cb929e0c0dd28b5ce5cafe99826e897">arXiv paper (index copy)</a></td></tr>
+          <tr><td>EMNLP 2025 — CRL under non-random modality missingness</td><td>Problem 1 — modality-MNAR, 24.5% missing summaries</td><td><a href="https://pub-fad10fba280c45dba0823fd585acc08c.r2.dev/pdf/doi-10.18653-v1-2025.emnlp-main.1465.pdf?v=1789082703">EMNLP 2025 paper (PDF)</a></td></tr>
+          <tr><td>Hong, Nelson &amp; Williamson, arXiv:2604.09913v1 (2026)</td><td>Problem 2 — no method dominates; tuning sensitivity</td><td><a href="https://arxiv.org/abs/2604.09913v1">arxiv.org/abs/2604.09913v1</a></td></tr>
+          <tr><td>SCAPER, JMIR Preprints 86819 (2025)</td><td>Problem 2 — unsupervised calibration</td><td><a href="https://preprints.jmir.org/preprint/86819">preprints.jmir.org/preprint/86819</a></td></tr>
+          <tr><td>sureLDA CRAN manual</td><td>Problem 2 — method implementation</td><td><a href="https://cran.curtin.edu.au/web/packages/sureLDA/sureLDA.pdf">CRAN sureLDA manual (PDF)</a></td></tr>
+          <tr><td>Apriori DDI study, Mathematics 2025, 13(11):1710</td><td>Problem 3 — confounding drops AUC ~30% / ~15%</td><td><a href="https://www.mdpi.com/2227-7390/13/11/1710/pdf">mdpi.com (PDF)</a></td></tr>
+          <tr><td>FDA openFDA — Drug Adverse Event Overview</td><td>Problem 3 — FAERS access · verified live 2026-11-19</td><td><a href="https://open.fda.gov/apis/drug/event/">open.fda.gov/apis/drug/event</a></td></tr>
+          <tr><td>J Clin Med 2025;14(18):6548</td><td>Problem 4 — T2D subtyping appraisal (ARI)</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12470861/">PMC12470861</a></td></tr>
+          <tr><td>Lancet Reg Health – Americas 2026</td><td>Problem 4 — NHANES-III Ahlqvist replication</td><td><a href="https://www.thelancet.com/journals/lanam/article/PIIS2667-193X(26)00206-1/fulltext?rss=yes">thelancet.com</a></td></tr>
+          <tr><td>Van Deun &amp; de Vries, PLOS ONE 2026</td><td>Problem 5 — scoping review, 63 / 52 / 2 split</td><td><a href="https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0332963&type=printable">journals.plos.org (printable)</a></td></tr>
+          <tr><td>Emerging anomaly detection survey, Intell Based Med 13 (2026) 100349</td><td>Problem 5 — survey corroboration</td><td><a href="https://www.osti.gov/pages/servlets/purl/3017005">osti.gov (PDF)</a></td></tr>
+          <tr><td>NHANES Laboratory Data, CDC</td><td>Problems 1, 4, 5 — dataset · verified live 2026-11-19</td><td><a href="https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Component=Laboratory">cdc.gov NHANES laboratory</a></td></tr>
+          <tr><td>UCI Diabetes 130-US Hospitals 1999–2008</td><td>Problem 2 — dataset · verified live 2026-11-19</td><td><a href="https://archive.ics.uci.edu/dataset/296/diabetes-130-us-hospitals-for-years-1999-2008">archive.ics.uci.edu</a></td></tr>
+          <tr><td>MIMIC-IV Clinical Database Demo v2.2, PhysioNet</td><td>Dropped candidates — 100 patients, too small · verified live 2026-11-19</td><td><a href="https://physionet.org/content/mimic-iv-demo/2.2/">physionet.org/content/mimic-iv-demo</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built from deep research completed 2026-11-19. Constraints from the ESI-SBA Machine Learning mini-project assignment (Dr. N. Dif). Preprints are labelled as preprints; unverified items are listed under “Open questions” rather than smoothed over. Every app described here is a student research prototype — none of them is a diagnostic or clinical tool.</p>
+  </footer>
+
+</div>
+</body>
+</html>
