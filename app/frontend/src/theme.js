@@ -1,4 +1,4 @@
-import { createTheme } from '@mantine/core';
+import { createTheme, mergeThemeOverrides } from '@mantine/core';
 
 // Palette: the Chréa cedar forest after rain
 export const theme = createTheme({
@@ -20,6 +20,20 @@ export const theme = createTheme({
     Button: { defaultProps: { radius: 'md' } },
   },
 });
+
+export const workspaceTheme = mergeThemeOverrides(theme, createTheme({
+  primaryColor: 'blue',
+  primaryShade: 8,
+  defaultRadius: 'sm',
+  headings: { fontFamily: '"Segoe UI", system-ui, sans-serif', fontWeight: '650' },
+  fontFamily: '"Segoe UI", system-ui, sans-serif',
+  black: '#172338',
+  components: {
+    Card: { defaultProps: { radius: 'sm' } },
+    Button: { defaultProps: { radius: 'sm' } },
+    Badge: { defaultProps: { radius: 'sm' } },
+  },
+}));
 
 export const SUBTYPE_COLORS = { SIRD: '#1D4433', MOD: '#7FA65A', SIDD: '#2A6283', MARD: '#D2B970' };
 export const SUBTYPE_ON_DARK = { SIRD: '#C6E3A6', MOD: '#7FA65A', SIDD: '#6FA7C7', MARD: '#E5D29C' };

@@ -11,28 +11,12 @@ export function Logo() {
   );
 }
 
-export function Contours({ style }) {
-  return (
-    <svg className="contour" aria-hidden="true" width="520" height="900" viewBox="0 0 520 900" fill="none" stroke="#2C5A45" strokeWidth="1.2"
-      style={{ left: -120, top: 180, opacity: 0.5, ...style }}>
-      <path d="M40 420c60-90 170-120 250-70s110 170 40 230-210 60-260-10-80-60-30-150z" />
-      <path d="M70 430c50-70 140-95 205-55s90 135 33 185-170 48-210-8-65-50-28-122z" />
-      <path d="M100 440c40-52 108-70 158-40s68 100 25 138-128 36-158-6-50-38-25-92z" />
-      <path d="M130 450c28-35 74-48 108-27s47 68 17 94-88 25-108-4-34-26-17-63z" />
-      <path d="M160 462c16-20 42-27 62-15s27 39 10 54-50 14-62-2-19-15-10-37z" />
-      <path d="M-20 700c120-40 260-30 360 40s170 90 230 60" />
-      <path d="M-20 740c120-40 250-28 350 40s170 92 240 62" />
-      <path d="M-20 160c90 30 200 20 280-30s180-70 260-30" />
-    </svg>
-  );
-}
-
 export function PageHeader({ title, sub, right }) {
   return (
-    <Group justify="space-between" align="flex-end" wrap="wrap" mb={28} gap="md">
+    <Group component="header" className="page-header" justify="space-between" align="flex-end" wrap="wrap" gap="md">
       <Stack gap={6} maw={680}>
         <Title order={1} className="page-title">{title}</Title>
-        {sub && <Text c="#4C5A51" size="md">{sub}</Text>}
+        {sub && <Text c="dimmed" size="sm">{sub}</Text>}
       </Stack>
       {right}
     </Group>

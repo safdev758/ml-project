@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink as RouterLink, useLocation, Navigate } from 'react-router-dom';
-import { AppShell, Badge, Box, Burger, Group, NavLink, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Burger, MantineProvider } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { api, storage, store } from './api';
-import { Contours, Logo } from './components';
+import { Logo } from './components';
+import { workspaceTheme } from './theme';
 import Login from './pages/Login';
 import Today from './pages/Today';
 import Patients from './pages/Patients';
@@ -35,33 +36,40 @@ export default function App() {
   ];
 
   return (
-    <AppShell navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }} header={{ height: { base: 56, sm: 0 } }} padding={0}>
-      <AppShell.Header hiddenFrom="sm" bg="cedar.9" withBorder={false}>
-        <Group h="100%" px="md"><Burger opened={opened} onClick={toggle} color="#F3F7F1" size="sm" aria-label="Open menu" /><Logo /></Group>
-      </AppShell.Header>
-      <AppShell.Navbar bg="cedar.9" p="md" withBorder={false} style={{ overflow: 'hidden' }}>
-        <Contours />
-        <Stack gap={32} h="100%" style={{ position: 'relative' }}>
-          <Box visibleFrom="sm" px={8} pt={12}><Logo /></Box>
-          <Stack gap={4}>
-            {links.map(([to, label, badge]) => (
-              <NavLink key={to} component={RouterLink} to={to} end={to === '/'} label={label} className="nav-link"
-                active={to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to)}
-                rightSection={badge ? <Badge color="resin.4" c="#2B1E05" size="md" radius="xl">{badge}</Badge> : null} />
-            ))}
-          </Stack>
-          <Box mt="auto" p="md" style={{ border: '1px solid #2C5A45', borderRadius: 10 }}>
-            <Text size="sm" c="#9FBBA8">Suggestions come from</Text>
-            <Text ff="heading" fw={600} size="lg" c="#F3F7F1">Policy v{today?.active_policy?.version ?? '…'}</Text>
-            <Text size="sm" c="#9FBBA8">{today?.last_session ? `Last session: ${today.last_session.status}` : 'No session yet'}</Text>
-          </Box>
-          <UnstyledButton onClick={() => { store('sucedre.doctor', null); setDoctor(null); }} c="#9FBBA8" fz="sm" px={8}>
-            Sign out {doctor.name}
-          </UnstyledButton>
-        </Stack>
-      </AppShell.Navbar>
-      <AppShell.Main>
-        <Box p={{ base: 'md', sm: 40 }} pt={{ base: 'md', sm: 32 }} maw={1400}>
+    <MantineProvider theme={workspaceTheme}>
+      <div className="workspace">
+        <header className="workspace-header">
+          <div className="workspace-masthead">
+            <div className="workspace-width masthead-inner">
+              <div className="masthead-brand">
+                <Burger className="mobile-menu-toggle" opened={opened} onClick={toggle} size="sm" color="white"
+                  aria-label={opened ? 'Close navigation' : 'Open navigation'} aria-expanded={opened} aria-controls="workspace-navigation" />
+                <Logo />
+              </div>
+              <div className="workspace-account">
+                <span className="account-name" title={doctor.name}>{doctor.name}</span>
+                <button className="sign-out" onClick={() => { store('sucedre.doctor', null); setDoctor(null); }}>Sign out</button>
+              </div>
+            </div>
+          </div>
+          <div className="workspace-navigation" id="workspace-navigation" data-open={opened}>
+            <div className="workspace-width navigation-inner">
+              <nav aria-label="Main navigation">
+                {links.map(([to, label, badge]) => (
+                  <RouterLink key={to} to={to} end={to === '/'} className="workspace-link" onClick={close}>
+                    {label}
+                    {!!badge && <span className="navigation-count">{badge}</span>}
+                  </RouterLink>
+                ))}
+              </nav>
+              <div className="policy-status">
+                <span>Policy {today?.active_policy ? `v${today.active_policy.version}` : '?'}</span>
+                <span>{today?.last_session ? `Last session: ${today.last_session.status}` : 'No session yet'}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main className="workspace-width workspace-main">
           <Routes>
             <Route path="/" element={<Today today={today} />} />
             <Route path="/patients" element={<Patients doctor={doctor} />} />
@@ -72,8 +80,8 @@ export default function App() {
             <Route path="/settings" element={<Settings doctor={doctor} />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
-        </Box>
-      </AppShell.Main>
-    </AppShell>
+        </main>
+      </div>
+    </MantineProvider>
   );
 }

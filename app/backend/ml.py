@@ -67,28 +67,32 @@ def predict(inputs: dict, rules, hidden_drugs, policy, policy_version, rng=None)
         i = DRUG_CLASSES.index(d)
         allowed[i] = False
         reasons.setdefault(d, "hidden in Settings")
-    if not allowed.any():
-        allowed[:] = True
-        reasons = {}
-
-    x = context_builder().transform(raw, probs[None, :])[0]
-    rec = policy.recommend(x, allowed, rng or np.random.default_rng())
-    scores = {
-        d: {"mean": float(np.clip(rec["mean"][i], 0, 1)), "width": float(rec["width"][i]), "prob": float(rec["probs"][i])}
-        for i, d in enumerate(DRUG_CLASSES)
+    recommendation = {
+        "policy_version": policy_version,
+        "context": None,
+        "scores": {},
+        "suggested": None,
+        "propensity": None,
+        "allowed": allowed.astype(int).tolist(),
+        "masked": reasons,
     }
+    if allowed.any():
+        x = context_builder().transform(raw, probs[None, :])[0]
+        rec = policy.recommend(x, allowed, rng or np.random.default_rng())
+        recommendation.update(
+            context=x.tolist(),
+            scores={
+                d: {"mean": float(np.clip(rec["mean"][i], 0, 1)), "width": float(rec["width"][i]),
+                    "prob": float(rec["probs"][i])}
+                for i, d in enumerate(DRUG_CLASSES)
+            },
+            suggested=DRUG_CLASSES[rec["action"]],
+            propensity=rec["propensity"],
+        )
     return {
         "features": {k: patient_vals.get(k) for k in ("egfr", "log_homa_ir", "homa_b", "tyg", "duration")},
         "subtype_probs": {s: float(p) for s, p in zip(SUBTYPES, probs)},
         "stability": stab,
         "subtype_model": subtype_model().name,
-        "recommendation": {
-            "policy_version": policy_version,
-            "context": x.tolist(),
-            "scores": scores,
-            "suggested": DRUG_CLASSES[rec["action"]],
-            "propensity": rec["propensity"],
-            "allowed": allowed.astype(int).tolist(),
-            "masked": reasons,
-        },
+        "recommendation": recommendation,
     }

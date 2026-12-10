@@ -1,49 +1,60 @@
 import { Link } from 'react-router-dom';
-import { Button, Card, Group, Progress, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Button, Group, Progress, Stack, Text, Title } from '@mantine/core';
 import { fmtTime } from '../api';
 import { PageHeader, SessionBadge } from '../components';
 
 export default function Today({ today }) {
   if (!today) return null;
   const pct = Math.min(100, Math.round((today.new_marks / today.min_new_marks) * 100));
-  const s = today.last_session;
+  const session = today.last_session;
+  const policy = today.active_policy;
+
   return (
     <>
-      <PageHeader title="Today" sub="What's waiting for you, and what the app will learn tonight."
-        right={<Button component={Link} to="/visit/new" size="md">New visit</Button>} />
-      <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg">
-        <Card className="surface">
-          <Stack gap={6}>
-            <Text c="dimmed" size="sm">Treatments waiting for your mark</Text>
-            <Title order={2} fz={48} className="num">{today.waiting}</Title>
-            <Button component={Link} to="/reviews" variant="light" mt="sm">Open reviews</Button>
-          </Stack>
-        </Card>
-        <Card bg="cedar.8" c="#F3F7F1" withBorder={false}>
-          <Stack gap={8}>
-            <Text size="sm" c="cedar.2">Next training session</Text>
-            <Title order={3} c="#F3F7F1">{today.next_run ? fmtTime(today.next_run) : 'Not scheduled'}</Title>
-            <Text size="sm" c="cedar.2">Needs {today.min_new_marks} new marks. {today.new_marks} so far; below that, the session is skipped.</Text>
-            <Progress value={pct} color="fern.2" bg="cedar.7" size="md" radius="xl" aria-label="New marks toward the minimum" />
-          </Stack>
-        </Card>
-        <Card className="surface">
-          <Stack gap={8}>
-            <Text c="dimmed" size="sm">Active policy</Text>
-            <Title order={3}>v{today.active_policy?.version}, {today.active_policy?.family}</Title>
-            <Group gap="xs">
-              <Text size="sm" c="dimmed">Last session</Text>
-              {s ? <SessionBadge status={s.status} /> : <Text size="sm">none yet</Text>}
+      <PageHeader title="Today" right={<Button component={Link} to="/visit/new">New visit</Button>} />
+      <div className="dashboard-grid">
+        <section className="dashboard-panel review-queue">
+          <Title order={2} size="h4">Review queue</Title>
+          <div className="queue-total">
+            <Text className="queue-number num">{today.waiting}</Text>
+            <Text c="dimmed">Treatments waiting for review</Text>
+          </div>
+          <Button component={Link} to="/reviews" variant="light" w="fit-content">Open reviews</Button>
+        </section>
+
+        <section className="dashboard-panel training-status">
+          <Title order={2} size="h4">Training status</Title>
+          <dl className="details-list">
+            <div>
+              <dt>Next session</dt>
+              <dd>{today.next_run ? fmtTime(today.next_run) : 'Not scheduled'}</dd>
+            </div>
+            <div>
+              <dt>Active policy</dt>
+              <dd>{policy ? `v${policy.version} · ${policy.family}` : '—'}</dd>
+            </div>
+            <div>
+              <dt>Last session</dt>
+              <dd>{session ? <SessionBadge status={session.status} /> : 'None yet'}</dd>
+            </div>
+          </dl>
+          {session && <Text size="sm" c="dimmed">{fmtTime(session.started_at)} · {session.reason}</Text>}
+          <Stack gap={8} mt="md">
+            <Group justify="space-between" gap="xs">
+              <Text size="sm" fw={600}>New marks toward training</Text>
+              <Text size="sm" className="num">{today.new_marks} / {today.min_new_marks}</Text>
             </Group>
-            {s && <Text size="sm" c="dimmed">{fmtTime(s.started_at)}: {s.reason}</Text>}
-            <Button component={Link} to="/learning" variant="light" mt="xs">Open learning</Button>
+            <Progress value={pct} size="sm" aria-label="New marks toward the minimum" />
+            <Text size="xs" c="dimmed">Training is skipped below the minimum.</Text>
           </Stack>
-        </Card>
-      </SimpleGrid>
-      <Group mt="xl" gap="xl">
-        <Text c="dimmed">{today.patients} active patients</Text>
-        <Text c="dimmed">{today.visits} visits recorded</Text>
-      </Group>
+          <Button component={Link} to="/learning" variant="default" mt="lg" w="fit-content">Open learning</Button>
+        </section>
+
+        <dl className="dashboard-panel dashboard-totals">
+          <div><dt>Active patients</dt><dd className="num">{today.patients}</dd></div>
+          <div><dt>Visits recorded</dt><dd className="num">{today.visits}</dd></div>
+        </dl>
+      </div>
     </>
   );
 }

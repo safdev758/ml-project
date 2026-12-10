@@ -53,7 +53,11 @@ export default function PatientDetail() {
                 <Stack gap={6} mt={6} mb="lg">
                   <Group gap={8}><SubtypeSwatch color={SUBTYPE_COLORS[top]} /><Text fw={700}>{top}</Text><Text c="dimmed" size="sm">{SUBTYPE_NAMES[top]}, {Math.round(v.subtype_probs[top] * 100)}%</Text></Group>
                   <Text size="sm">HbA1c {v.inputs.hba1c ?? '–'}%, BMI {v.inputs.bmi ?? '–'}, eGFR {v.features?.egfr ? Math.round(v.features.egfr) : '–'}</Text>
-                  {v.treatment && <Text size="sm">Given: <b>{DRUG_NAMES[v.treatment.drug]}</b>{v.treatment.accepted ? ' (suggested)' : `, suggestion was ${DRUG_NAMES[v.recommendation?.suggested]}`}{v.treatment.note ? `. Note: ${v.treatment.note}` : ''}</Text>}
+                  {v.treatment && <Text size="sm">Given: <b>{DRUG_NAMES[v.treatment.drug]}</b>
+                    {v.treatment.accepted && ' (suggested)'}
+                    {!v.treatment.accepted && v.recommendation?.suggested && `, suggestion was ${DRUG_NAMES[v.recommendation.suggested]}`}
+                    {v.treatment.note ? `. Note: ${v.treatment.note}` : ''}
+                  </Text>}
                   {v.feedback?.comment && <Text size="sm" c="dimmed">Review comment: {v.feedback.comment}</Text>}
                   <Group gap="xs">
                     {v.feedback && <Button size="xs" variant="subtle" color="gray" onClick={() => setConfirm({ kind: 'mark', target: v })}>Remove mark</Button>}
