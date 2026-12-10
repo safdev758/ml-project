@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Button, Card, Checkbox, Group, NumberInput, Radio, Select, SimpleGrid, Stack, Text, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { api, DRUGS, DRUG_NAMES, topSubtype } from '../api';
-import { Contours, PageHeader } from '../components';
+import { PageHeader } from '../components';
 import { SUBTYPE_NAMES, SUBTYPE_ON_DARK } from '../theme';
 
 const FIELDS = [
@@ -25,11 +25,10 @@ function SubtypeHero({ visit }) {
   const top = order[0][0];
   return (
     <Box className="hero">
-      <Contours style={{ left: 'auto', right: -260, top: -360, opacity: 0.6 }} />
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="md" style={{ position: 'relative' }}>
         <Stack gap={4}>
           <Text c="#B9D3BF" size="sm">Most likely subtype</Text>
-          <Text ff="heading" fw={700} fz={64} lh={1} style={{ letterSpacing: '-0.03em' }}>{top}</Text>
+          <Text ff="heading" fw={700} fz={44} lh={1} style={{ letterSpacing: '-0.03em' }}>{top}</Text>
           <Text c="#DDE9DF" size="lg">{SUBTYPE_NAMES[top]}</Text>
         </Stack>
         <Text maw={300} size="sm" c="#B9D3BF">A profile from weak rules and semi-supervised learning, not a diagnosis.</Text>
@@ -90,9 +89,15 @@ function Suggestions({ rec }) {
 
 export default function NewVisit({ doctor, onSaved }) {
   const [params] = useSearchParams();
+  const initialPatient = params.get('patient');
+  return <VisitForm key={initialPatient} initialPatient={initialPatient} doctor={doctor} onSaved={onSaved} />;
+}
+
+function VisitForm({ initialPatient, doctor, onSaved }) {
   const nav = useNavigate();
   const [patients, setPatients] = useState([]);
-  const [pid, setPid] = useState(params.get('patient'));
+  const [pid, setPid] = useState(initialPatient);
+  const [loadingHistory, setLoadingHistory] = useState(!!initialPatient);
   const [vals, setVals] = useState(EMPTY);
   const [onInsulin, setOnInsulin] = useState(false);
   const [visit, setVisit] = useState(null);
@@ -100,18 +105,37 @@ export default function NewVisit({ doctor, onSaved }) {
   const [other, setOther] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => { api.get('/api/patients').then(setPatients); }, []);
   useEffect(() => {
     if (!pid) return;
-    api.get(`/api/patients/${pid}`).then((p) => {
-      const last = p.visits[0];
-      if (last) setVals(Object.fromEntries(FIELDS.map(([k]) => [k, last.inputs[k] ?? ''])));
-      if (last) setOnInsulin(!!last.inputs.on_insulin);
-    });
-    setVisit(null);
+    let current = true;
+    api.get(`/api/patients/${pid}`)
+      .then((p) => {
+        const last = p.visits[0];
+        if (!current || !last) return;
+        setVals(Object.fromEntries(FIELDS.map(([k]) => [k, last.inputs[k] ?? ''])));
+        setOnInsulin(!!last.inputs.on_insulin);
+      })
+      .catch(() => {})
+      .finally(() => { if (current) setLoadingHistory(false); });
+    return () => { current = false; };
   }, [pid]);
 
+  const selectPatient = (id) => {
+    if (id === pid) return;
+    setPid(id);
+    setLoadingHistory(!!id);
+    setVals(EMPTY);
+    setOnInsulin(false);
+    setVisit(null);
+    setChoice('suggested');
+    setOther(null);
+    setNote('');
+  };
+
+  const hasMeasurement = FIELDS.some(([key]) => key !== 'age_dx' && vals[key] !== '');
   const inputs = () => ({ ...Object.fromEntries(FIELDS.map(([k]) => [k, vals[k] === '' ? null : Number(vals[k])])), on_insulin: onInsulin ? 1 : 0 });
   const result = async () => {
     setBusy(true);
@@ -119,14 +143,22 @@ export default function NewVisit({ doctor, onSaved }) {
       const body = { patient_id: Number(pid), doctor_id: doctor.id, inputs: inputs() };
       setVisit(visit ? await api.patch(`/api/visits/${visit.id}`, body) : await api.post('/api/visits', body));
       setChoice('suggested');
+      setOther(null);
+    } catch {
+      // The API client displays the validation error.
     } finally { setBusy(false); }
   };
   const save = async () => {
     const drug = choice === 'suggested' ? visit.recommendation.suggested : other;
-    await api.post('/api/treatments', { visit_id: visit.id, drug, note });
-    notifications.show({ color: 'fern.8', title: 'Visit saved', message: `${DRUG_NAMES[drug]} recorded. Mark it later in Reviews.` });
-    onSaved?.();
-    nav(`/patients/${pid}`);
+    setSaving(true);
+    try {
+      await api.post('/api/treatments', { visit_id: visit.id, drug, note });
+      notifications.show({ color: 'fern.8', title: 'Visit saved', message: `${DRUG_NAMES[drug]} recorded. Mark it later in Reviews.` });
+      onSaved?.();
+      nav(`/patients/${pid}`);
+    } catch {
+      // The API client displays the save error.
+    } finally { setSaving(false); }
   };
 
   const p = patients.find((x) => String(x.id) === String(pid));
@@ -140,19 +172,23 @@ export default function NewVisit({ doctor, onSaved }) {
         <Card className="surface" w={{ base: '100%', md: 400 }} style={{ flex: '1 1 340px', maxWidth: 420 }}>
           <Stack gap="md">
             <Select label="Patient" searchable placeholder="Search by code" data={patients.map((x) => ({ value: String(x.id), label: x.code }))}
-              value={pid} onChange={setPid} nothingFoundMessage="No patient with this code" />
+              value={pid} onChange={selectPatient} disabled={busy || saving} nothingFoundMessage="No patient with this code" />
             <Title order={3} fz={20} mt="xs">Lab values</Title>
             <SimpleGrid cols={2} spacing="sm">
               {FIELDS.map(([k, label, min, max]) => (
                 <NumberInput key={k} label={label} min={min} max={max} decimalScale={2} hideControls value={vals[k]}
-                  onChange={(v) => setVals({ ...vals, [k]: v })} classNames={{ input: 'num' }} />
+                  disabled={loadingHistory || busy || saving} onChange={(v) => setVals({ ...vals, [k]: v })} classNames={{ input: 'num' }} />
               ))}
               <NumberInput label="eGFR, calculated" readOnly value={visit?.features?.egfr ? Math.round(visit.features.egfr) : ''} placeholder="after result"
                 styles={{ input: { background: '#F1E3D2', borderColor: '#D9B48A' } }} />
             </SimpleGrid>
-            <Checkbox label="Injects insulin" checked={onInsulin} onChange={(e) => setOnInsulin(e.currentTarget.checked)} />
-            <Button size="md" onClick={result} loading={busy} disabled={!pid || !!visit?.treatment}>{visit ? 'Update result' : 'Show result'}</Button>
+            <Checkbox label="Injects insulin" checked={onInsulin} disabled={loadingHistory || busy || saving}
+              onChange={(e) => setOnInsulin(e.currentTarget.checked)} />
+            <Button size="md" onClick={result} loading={busy} disabled={!pid || loadingHistory || !hasMeasurement || saving}>
+              {visit ? 'Update result' : 'Show result'}
+            </Button>
             {!pid && <Text size="sm" c="dimmed">Pick a patient first. New patient? Add them in Patients.</Text>}
+            {pid && !loadingHistory && !hasMeasurement && <Text size="sm" c="dimmed">Enter at least one lab value or body measurement.</Text>}
           </Stack>
         </Card>
 
@@ -166,11 +202,14 @@ export default function NewVisit({ doctor, onSaved }) {
           {rec && (
             <Card className="surface" p={0}>
               <Group justify="space-between" px={20} pt={22} pb={16} wrap="wrap" gap={6}>
-                <Title order={3} fz={20}>Suggested drug classes</Title>
-                <Text size="sm" c="dimmed">Chance a doctor marks it correct, with uncertainty. Policy v{rec.policy_version}.</Text>
+                <Title order={3} fz={20}>{rec.suggested ? 'Suggested drug classes' : 'No recommendation available'}</Title>
+                <Text size="sm" c="dimmed">
+                  {rec.suggested ? `Chance a doctor marks it correct, with uncertainty. Policy v${rec.policy_version}.`
+                    : 'The current safety rules or drug availability settings exclude every class.'}
+                </Text>
               </Group>
               <Suggestions rec={rec} />
-              <Stack p={20} gap={14} bg="#F4F7F1" style={{ borderTop: '1px solid #D5DDD0' }}>
+              {rec.suggested ? <Stack p={20} gap={14} bg="#F4F7F1" style={{ borderTop: '1px solid #D5DDD0' }}>
                 <Title order={4} fz={17}>Your decision</Title>
                 <Radio.Group value={choice} onChange={setChoice}>
                   <Group grow wrap="wrap">
@@ -182,9 +221,12 @@ export default function NewVisit({ doctor, onSaved }) {
                 <Textarea label="Note for your future review (optional)" placeholder="Dose, reason, what to watch at follow-up" value={note} onChange={(e) => setNote(e.currentTarget.value)} autosize minRows={2} />
                 <Group justify="space-between" wrap="wrap">
                   <Text size="sm" c="dimmed">Decision support only. You choose the treatment; you mark it later in Reviews.</Text>
-                  <Button size="md" onClick={save} disabled={choice === 'other' && !other}>Save visit</Button>
+                  <Button size="md" onClick={save} loading={saving} disabled={busy || (choice === 'other' && !other)}>Save visit</Button>
                 </Group>
-              </Stack>
+              </Stack> : <Group p="lg" justify="space-between">
+                <Text size="sm" c="dimmed">The visit result is recorded in the patient history.</Text>
+                <Button variant="default" onClick={() => nav(`/patients/${pid}`)}>Return to patient</Button>
+              </Group>}
             </Card>
           )}
         </Stack>

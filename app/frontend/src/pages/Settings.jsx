@@ -20,14 +20,16 @@ function Doctors() {
     <Card className="surface" p={0}>
       <Group justify="space-between" p="lg"><Text c="dimmed">People who can sign in. Admins can change settings.</Text>
         <Button onClick={() => setForm({ name: '', email: '', role: 'doctor', active: true })}>Add doctor</Button></Group>
-      <Table horizontalSpacing="lg" verticalSpacing="sm">
-        <Table.Thead><Table.Tr><Table.Th>Name</Table.Th><Table.Th>Email</Table.Th><Table.Th>Role</Table.Th><Table.Th>Status</Table.Th><Table.Th /></Table.Tr></Table.Thead>
-        <Table.Tbody>{rows.map((d) => (
-          <Table.Tr key={d.id}><Table.Td fw={700}>{d.name}</Table.Td><Table.Td>{d.email}</Table.Td><Table.Td>{d.role}</Table.Td>
-            <Table.Td>{d.active ? <Badge color="fern.1" c="fern.9">Active</Badge> : <Badge color="gray.2" c="gray.7">Disabled</Badge>}</Table.Td>
-            <Table.Td ta="right"><Group gap={4} justify="flex-end"><Button size="compact-sm" variant="default" onClick={() => setForm(d)}>Edit</Button>
-              <Button size="compact-sm" variant="subtle" color="poppy.7" onClick={() => setDel(d)}>Delete</Button></Group></Table.Td></Table.Tr>))}</Table.Tbody>
-      </Table>
+      <Table.ScrollContainer minWidth={620}>
+        <Table horizontalSpacing="lg" verticalSpacing="sm">
+          <Table.Thead><Table.Tr><Table.Th>Name</Table.Th><Table.Th>Email</Table.Th><Table.Th>Role</Table.Th><Table.Th>Status</Table.Th><Table.Th /></Table.Tr></Table.Thead>
+          <Table.Tbody>{rows.map((d) => (
+            <Table.Tr key={d.id}><Table.Td fw={700}>{d.name}</Table.Td><Table.Td>{d.email}</Table.Td><Table.Td>{d.role}</Table.Td>
+              <Table.Td>{d.active ? <Badge color="fern.1" c="fern.9">Active</Badge> : <Badge color="gray.2" c="gray.7">Disabled</Badge>}</Table.Td>
+              <Table.Td ta="right"><Group gap={4} justify="flex-end"><Button size="compact-sm" variant="default" onClick={() => setForm(d)}>Edit</Button>
+                <Button size="compact-sm" variant="subtle" color="poppy.7" onClick={() => setDel(d)}>Delete</Button></Group></Table.Td></Table.Tr>))}</Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
       <Modal opened={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit doctor' : 'Add doctor'} centered>
         {form && <Stack>
           <TextInput label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.currentTarget.value })} />
@@ -53,15 +55,17 @@ function DrugClasses() {
   return (
     <Card className="surface" p={0}>
       <Text c="dimmed" p="lg">The 7 classes the policy can suggest. Rename them, or hide one so it's never suggested. New classes need retraining, so they can't be added here.</Text>
-      <Table horizontalSpacing="lg" verticalSpacing="sm">
-        <Table.Thead><Table.Tr><Table.Th>Name shown</Table.Th><Table.Th>Model key</Table.Th><Table.Th>Can be suggested</Table.Th></Table.Tr></Table.Thead>
-        <Table.Tbody>{rows.map((d) => (
-          <Table.Tr key={d.id}>
-            <Table.Td><TextInput defaultValue={d.name} aria-label={`Name for ${d.key}`} onBlur={(e) => e.currentTarget.value !== d.name && save(d, { name: e.currentTarget.value })} /></Table.Td>
-            <Table.Td><Text c="dimmed">{d.key}</Text></Table.Td>
-            <Table.Td><Switch checked={d.active} onChange={(e) => save(d, { active: e.currentTarget.checked })} aria-label={`Allow ${d.name}`} /></Table.Td>
-          </Table.Tr>))}</Table.Tbody>
-      </Table>
+      <Table.ScrollContainer minWidth={520}>
+        <Table horizontalSpacing="lg" verticalSpacing="sm">
+          <Table.Thead><Table.Tr><Table.Th>Name shown</Table.Th><Table.Th>Model key</Table.Th><Table.Th>Can be suggested</Table.Th></Table.Tr></Table.Thead>
+          <Table.Tbody>{rows.map((d) => (
+            <Table.Tr key={d.id}>
+              <Table.Td><TextInput defaultValue={d.name} aria-label={`Name for ${d.key}`} onBlur={(e) => e.currentTarget.value !== d.name && save(d, { name: e.currentTarget.value })} /></Table.Td>
+              <Table.Td><Text c="dimmed">{d.key}</Text></Table.Td>
+              <Table.Td><Switch checked={d.active} onChange={(e) => save(d, { active: e.currentTarget.checked })} aria-label={`Allow ${d.name}`} /></Table.Td>
+            </Table.Tr>))}</Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
     </Card>
   );
 }
@@ -80,14 +84,16 @@ function Rules() {
     <Card className="surface" p={0}>
       <Group justify="space-between" p="lg" wrap="wrap"><Text c="dimmed" maw={640}>Applied before the policy ranks anything: a matching rule removes that drug for the patient. Prototype rules; have a doctor check them.</Text>
         <Button onClick={() => setForm({ drug: 'metformin', feature: 'egfr', op: '<', value: 30, message: '', active: true })}>Add rule</Button></Group>
-      <Table horizontalSpacing="lg" verticalSpacing="sm">
-        <Table.Thead><Table.Tr><Table.Th>Drug</Table.Th><Table.Th>Condition</Table.Th><Table.Th>Message shown</Table.Th><Table.Th>Active</Table.Th><Table.Th /></Table.Tr></Table.Thead>
-        <Table.Tbody>{data.rules.map((r) => (
-          <Table.Tr key={r.id}><Table.Td fw={700}>{DRUG_NAMES[r.drug]}</Table.Td><Table.Td className="num">{r.feature} {r.op} {r.value}</Table.Td><Table.Td>{r.message}</Table.Td>
-            <Table.Td><Switch checked={r.active} onChange={async (e) => { await api.patch(`/api/safety-rules/${r.id}`, { ...r, active: e.currentTarget.checked }); load(); }} aria-label="Rule active" /></Table.Td>
-            <Table.Td ta="right"><Group gap={4} justify="flex-end"><Button size="compact-sm" variant="default" onClick={() => setForm(r)}>Edit</Button>
-              <Button size="compact-sm" variant="subtle" color="poppy.7" onClick={async () => { await api.del(`/api/safety-rules/${r.id}`); load(); }}>Delete</Button></Group></Table.Td></Table.Tr>))}</Table.Tbody>
-      </Table>
+      <Table.ScrollContainer minWidth={860}>
+        <Table horizontalSpacing="lg" verticalSpacing="sm">
+          <Table.Thead><Table.Tr><Table.Th>Drug</Table.Th><Table.Th>Condition</Table.Th><Table.Th>Message shown</Table.Th><Table.Th>Active</Table.Th><Table.Th /></Table.Tr></Table.Thead>
+          <Table.Tbody>{data.rules.map((r) => (
+            <Table.Tr key={r.id}><Table.Td fw={700}>{DRUG_NAMES[r.drug]}</Table.Td><Table.Td className="num">{r.feature} {r.op} {r.value}</Table.Td><Table.Td>{r.message}</Table.Td>
+              <Table.Td><Switch checked={r.active} onChange={async (e) => { await api.patch(`/api/safety-rules/${r.id}`, { ...r, active: e.currentTarget.checked }); load(); }} aria-label="Rule active" /></Table.Td>
+              <Table.Td ta="right"><Group gap={4} justify="flex-end"><Button size="compact-sm" variant="default" onClick={() => setForm(r)}>Edit</Button>
+                <Button size="compact-sm" variant="subtle" color="poppy.7" onClick={async () => { await api.del(`/api/safety-rules/${r.id}`); load(); }}>Delete</Button></Group></Table.Td></Table.Tr>))}</Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
       <Modal opened={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit rule' : 'Add rule'} centered>
         {form && <Stack>
           <Select label="Drug class" data={Object.entries(DRUG_NAMES).map(([value, label]) => ({ value, label }))} value={form.drug} onChange={(v) => setForm({ ...form, drug: v })} allowDeselect={false} />

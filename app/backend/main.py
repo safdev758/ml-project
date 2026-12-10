@@ -9,7 +9,8 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from sqlalchemy import text
 
 from src.data.schema import DRUG_CLASSES, DRUG_LABELS, SUBTYPES
 from src.rl.safety import DEFAULT_RULES, OPS
@@ -143,7 +144,10 @@ def create_doctor(body: DoctorIn, db=Depends(get_db)):
 
 @app.patch("/api/doctors/{id}")
 def update_doctor(id: int, body: DoctorIn, db=Depends(get_db)):
+    db.execute(text("BEGIN IMMEDIATE"))
     d = db.get(Doctor, id) or abort404()
+    if body.role != "admin" or not body.active:
+        require_remaining_admin(db, d)
     for k, v in body.model_dump().items():
         setattr(d, k, v.strip().lower() if k == "email" else v)
     db.commit()
@@ -152,12 +156,19 @@ def update_doctor(id: int, body: DoctorIn, db=Depends(get_db)):
 
 @app.delete("/api/doctors/{id}")
 def delete_doctor(id: int, db=Depends(get_db)):
+    db.execute(text("BEGIN IMMEDIATE"))
     d = db.get(Doctor, id) or abort404()
-    if d.role == "admin" and db.query(Doctor).filter_by(role="admin", active=True).count() == 1:
-        raise HTTPException(400, "Keep at least one admin")
+    require_remaining_admin(db, d)
     db.delete(d)
     db.commit()
     return {"ok": True}
+
+
+def require_remaining_admin(db, doctor):
+    if doctor.role == "admin" and doctor.active:
+        other = db.query(Doctor).filter(Doctor.id != doctor.id, Doctor.role == "admin", Doctor.active.is_(True))
+        if not other.first():
+            raise HTTPException(400, "Keep at least one active administrator.")
 
 
 def abort404():
@@ -233,6 +244,8 @@ class VisitIn(BaseModel):
 
 
 def run_prediction(db, patient: Patient, inputs: dict):
+    if all(value is None for key, value in inputs.items() if key not in {"age_dx", "on_insulin"}):
+        raise HTTPException(422, "Enter at least one lab value or body measurement to calculate a result.")
     raw = {**inputs, "age": datetime.now().year - patient.birth_year, "sex": patient.sex}
     if raw.get("age_dx") is None:
         raw["age_dx"] = raw["age"]
@@ -301,9 +314,8 @@ def create_treatment(body: TreatmentIn, db=Depends(get_db)):
         raise HTTPException(400, "Unknown drug class")
     if v.treatment:
         raise HTTPException(400, "This visit already has a treatment")
-    t = Treatment(visit_id=v.id, drug=body.drug, note=body.note,
-                  accepted=bool(v.recommendation and v.recommendation.suggested == body.drug))
-    db.add(t)
+    v.treatment = Treatment(drug=body.drug, note=body.note,
+                            accepted=bool(v.recommendation and v.recommendation.suggested == body.drug))
     db.commit()
     return ser_visit(v)
 
@@ -350,7 +362,7 @@ def mark(body: FeedbackIn, db=Depends(get_db)):
     if t.feedback:
         t.feedback.reward, t.feedback.comment, t.feedback.reviewed_at = body.reward, body.comment, datetime.now()
     else:
-        db.add(Feedback(**body.model_dump()))
+        t.feedback = Feedback(reward=body.reward, comment=body.comment, reviewed_by=body.reviewed_by)
     db.commit()
     return ser_visit(t.visit)
 
@@ -439,12 +451,16 @@ def get_settings(db=Depends(get_db)):
 
 @app.patch("/api/settings")
 def patch_settings(body: dict, db=Depends(get_db)):
-    for k, v in body.items():
-        if k not in sessions.DEFAULT_SETTINGS:
-            continue
-        int(v)  # all settings are integers
-        row = db.get(Setting, k) or Setting(key=k, value=str(v))
-        row.value = str(int(v))
+    db.execute(text("BEGIN IMMEDIATE"))
+    updates = {key: value for key, value in body.items() if key in sessions.DEFAULT_SETTINGS}
+    try:
+        settings = sessions.TrainingSettings.model_validate({**sessions.get_settings(db), **updates})
+    except ValidationError as exc:
+        detail = "; ".join(f"{err['loc'][0]}: {err['msg']}" for err in exc.errors())
+        raise HTTPException(422, detail) from exc
+    for key, value in settings.model_dump().items():
+        row = db.get(Setting, key) or Setting(key=key)
+        row.value = str(value)
         db.add(row)
     db.commit()
     sessions.schedule(db)
@@ -512,8 +528,7 @@ def today(db=Depends(get_db)):
     last = db.query(TrainingSession).order_by(TrainingSession.started_at.desc()).first()
     waiting = sum(1 for t in db.query(Treatment) if t.feedback is None)
     cfg = sessions.get_settings(db)
-    since = last.started_at if last else datetime.min
-    new_marks = db.query(Feedback).filter(Feedback.reviewed_at > since).count()
+    new_marks = sessions.pending_marks(db)
     return {"active_policy": ser_policy(pv) if pv else None, "last_session": ser_session(last) if last else None,
             "waiting": waiting, "new_marks": new_marks, "min_new_marks": int(cfg["min_new_marks"]),
             "patients": db.query(Patient).filter_by(archived=False).count(),

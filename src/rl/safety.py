@@ -32,7 +32,4 @@ def apply_rules(patient: dict, rules) -> tuple[np.ndarray, dict]:
             i = DRUG_CLASSES.index(rule["drug"])
             allowed[i] = False
             reasons[rule["drug"]] = rule["message"]
-    if not allowed.any():  # never leave the doctor with nothing
-        allowed[:] = True
-        reasons = {}
     return allowed, reasons

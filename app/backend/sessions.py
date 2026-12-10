@@ -9,22 +9,39 @@ import numpy as np
 import pandas as pd
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
+from pydantic import BaseModel, Field, ValidationError
 
 from src.data.schema import DRUG_CLASSES, CONTEXT_DIM
 from src.rl import offline_session
 from app.backend import ml
-from app.backend.db import SessionLocal, Feedback, PolicyVersion, Setting, Treatment, TrainingSession
+from app.backend.db import SessionLocal, Feedback, PolicyVersion, Recommendation, Setting, Treatment, TrainingSession, Visit
 from app.backend.paths import POLICY_DIR, SESSIONS_DIR
 
 scheduler = BackgroundScheduler()
 _run_lock = threading.Lock()
+_schedule_lock = threading.Lock()
 
-DEFAULT_SETTINGS = {"schedule_hour": "2", "schedule_minute": "0", "min_new_marks": "20", "min_per_action": "5"}
+
+class TrainingSettings(BaseModel):
+    schedule_hour: int = Field(default=2, ge=0, le=23)
+    schedule_minute: int = Field(default=0, ge=0, le=59)
+    min_new_marks: int = Field(default=20, ge=1)
+    min_per_action: int = Field(default=5, ge=0)
+
+
+DEFAULT_SETTINGS = {key: str(value) for key, value in TrainingSettings().model_dump().items()}
 
 
 def get_settings(db):
-    s = {r.key: r.value for r in db.query(Setting).all()}
-    return {**DEFAULT_SETTINGS, **s}
+    stored = {r.key: r.value for r in db.query(Setting).all()}
+    try:
+        settings = TrainingSettings.model_validate(stored)
+    except ValidationError as exc:
+        # Databases written by older versions may contain invalid schedule values.
+        for error in exc.errors():
+            stored.pop(error["loc"][0], None)
+        settings = TrainingSettings.model_validate(stored)
+    return {key: str(value) for key, value in settings.model_dump().items()}
 
 
 def active_policy(db):
@@ -32,13 +49,29 @@ def active_policy(db):
     return pv, ml.load_policy(pv.path)
 
 
-def collect_logs(db):
-    rows = (db.query(Feedback, Treatment).join(Treatment, Feedback.treatment_id == Treatment.id).all())
+def training_marks(db, through=None):
+    query = (db.query(Feedback, Treatment)
+             .join(Treatment, Feedback.treatment_id == Treatment.id)
+             .join(Visit, Treatment.visit_id == Visit.id)
+             .join(Recommendation, Recommendation.visit_id == Visit.id)
+             .filter(Recommendation.suggested.is_not(None), Treatment.drug.in_(DRUG_CLASSES)))
+    return query.filter(Feedback.reviewed_at <= through) if through is not None else query
+
+
+def pending_marks(db, through=None):
+    last = (db.query(TrainingSession).filter(TrainingSession.status.in_(("kept", "promoted")))
+            .order_by(TrainingSession.started_at.desc(), TrainingSession.id.desc()).first())
+    query = training_marks(db, through)
+    if last:
+        query = query.filter(Feedback.reviewed_at > last.started_at)
+    return query.count()
+
+
+def collect_logs(db, through=None):
+    rows = training_marks(db, through).order_by(Feedback.reviewed_at, Feedback.id).all()
     X, a, r, p, allowed, acc, meta = [], [], [], [], [], [], []
     for fb, tr in rows:
         rec = tr.visit.recommendation
-        if rec is None or tr.drug not in DRUG_CLASSES:
-            continue
         X.append(rec.context)
         a.append(DRUG_CLASSES.index(tr.drug))
         r.append(fb.reward)
@@ -66,13 +99,9 @@ def run_session(trigger="schedule"):
     db.commit()
     try:
         cfg = get_settings(db)
-        last = (db.query(TrainingSession).filter(TrainingSession.id != ts.id, TrainingSession.status != "failed")
-                .order_by(TrainingSession.started_at.desc()).first())
-        since = last.started_at if last else datetime.min
-        n_new = db.query(Feedback).filter(Feedback.reviewed_at > since).count()
-
-        logs, meta = collect_logs(db)
-        folder = SESSIONS_DIR / ts.started_at.strftime("%Y-%m-%d_%H%M%S")
+        n_new = pending_marks(db, through=ts.started_at)
+        logs, meta = collect_logs(db, through=ts.started_at)
+        folder = SESSIONS_DIR / f"{ts.started_at:%Y-%m-%d_%H%M%S}_{ts.id}"
         folder.mkdir(parents=True, exist_ok=True)
         meta.to_csv(folder / "logs.csv", index=False)
         np.savez(folder / "logs.npz", **logs)
@@ -112,14 +141,15 @@ def run_session(trigger="schedule"):
 
 
 def schedule(db):
-    cfg = get_settings(db)
-    trig = CronTrigger(hour=int(cfg["schedule_hour"]), minute=int(cfg["schedule_minute"]))
-    if scheduler.get_job("nightly"):
-        scheduler.reschedule_job("nightly", trigger=trig)
-    else:
-        scheduler.add_job(run_session, trig, id="nightly", kwargs={"trigger": "schedule"})
-    if not scheduler.running:
-        scheduler.start()
+    with _schedule_lock:
+        cfg = get_settings(db)
+        trig = CronTrigger(hour=int(cfg["schedule_hour"]), minute=int(cfg["schedule_minute"]))
+        if scheduler.get_job("nightly"):
+            scheduler.reschedule_job("nightly", trigger=trig)
+        else:
+            scheduler.add_job(run_session, trig, id="nightly", kwargs={"trigger": "schedule"})
+        if not scheduler.running:
+            scheduler.start()
 
 
 def next_run():

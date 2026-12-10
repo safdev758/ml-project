@@ -27,14 +27,14 @@ export default function Reviews({ doctor, today, onChange }) {
     <>
       <PageHeader title="Reviews" sub="Was the treatment right? Mark it once you've seen how the patient responded."
         right={<SegmentedControl value={tab} onChange={setTab} data={[{ value: 'waiting', label: `Waiting (${today?.waiting ?? 0})` }, { value: 'marked', label: 'Marked' }]} />} />
-      <Group bg="cedar.8" c="#F3F7F1" p="lg" mb={24} style={{ borderRadius: 14 }} wrap="wrap" gap="xl">
+      <Group className="review-progress" p="lg" mb={24} wrap="wrap" gap="xl">
         <Stack gap={4} style={{ flex: '1 1 300px' }}>
           <Text ff="heading" fw={600} fz={19}>The next session needs {min} new marks</Text>
-          <Text size="sm" c="cedar.2">{n} so far. Below {min}, the session is skipped and the current policy stays active.</Text>
+          <Text size="sm" c="dimmed">{n} so far. Below {min}, the session is skipped and the current policy stays active.</Text>
         </Stack>
         <Stack gap={6} style={{ flex: '1 1 220px', maxWidth: 320 }}>
-          <Progress value={Math.min(100, (n / min) * 100)} color="fern.2" bg="cedar.7" radius="xl" aria-label="Marks toward the minimum" />
-          <Text size="sm" c="cedar.2" className="num">{n} of {min}</Text>
+          <Progress value={Math.min(100, (n / min) * 100)} size="sm" aria-label="Marks toward the minimum" />
+          <Text size="sm" c="dimmed" className="num">{n} of {min}</Text>
         </Stack>
       </Group>
       <Card className="surface" p={0}>
@@ -51,7 +51,11 @@ export default function Reviews({ doctor, today, onChange }) {
                     <Table.Td className="num">{fmtDate(v.date)}</Table.Td>
                     <Table.Td><Group gap={8} wrap="nowrap"><SubtypeSwatch color={SUBTYPE_COLORS[s]} /><Text fw={700}>{s}</Text></Group></Table.Td>
                     <Table.Td>{DRUG_NAMES[v.treatment.drug]}</Table.Td>
-                    <Table.Td><Text size="sm" c={v.treatment.accepted ? 'dimmed' : 'resin.7'}>{v.treatment.accepted ? 'Accepted' : `Overridden (was ${DRUG_NAMES[v.recommendation?.suggested]})`}</Text></Table.Td>
+                    <Table.Td><Text size="sm" c={!v.recommendation?.suggested || v.treatment.accepted ? 'dimmed' : 'resin.7'}>
+                      {v.recommendation?.suggested
+                        ? (v.treatment.accepted ? 'Accepted' : `Overridden (was ${DRUG_NAMES[v.recommendation.suggested]})`)
+                        : 'No recommendation'}
+                    </Text></Table.Td>
                     <Table.Td ta="right" className="num">{tab === 'waiting' ? `${v.days_waiting} days` : fmtDate(v.feedback?.reviewed_at)}</Table.Td>
                     <Table.Td>
                       {tab === 'waiting' ? (
