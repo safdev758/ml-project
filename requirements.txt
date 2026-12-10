@@ -10,3 +10,6 @@ uvicorn[standard]
 sqlalchemy
 apscheduler
 httpx
+scipy
+jupyterlab
+ipykernel

@@ -16,6 +16,12 @@ Quick start (Linux / macOS):
 ./start.sh    # opens http://localhost:8000, sign in with admin@sucedre.local
 ```
 
+Notebook walkthrough of the whole pipeline (outputs already saved inside):
+
+```bash
+.venv/bin/jupyter lab notebooks/sucedre_pipeline.ipynb
+```
+
 Full pipeline by hand:
 
 ```bash
